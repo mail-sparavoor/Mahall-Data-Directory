@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { getVerifiedSession } from "@/lib/auth";
 import { queryDirectoryMembers } from "@/lib/directory-query";
 import { getActiveMasterData } from "@/lib/master-data";
-import { prisma } from "@/lib/prisma";
+import { getDirectorySettings } from "@/lib/settings";
 import {
   AdminDirectoryClient,
   DirectoryInitialFilters,
@@ -25,14 +25,10 @@ export default async function AdminDirectoryPage({
     return typeof val === "string" ? val : "";
   };
 
-  const settings = await prisma.directorySettings.findUnique({
-    where: { id: "default" },
-  });
+  const settings = await getDirectorySettings();
 
   const statusParam = str("status");
-  const effectiveStatus =
-    (statusParam as MemberStatus | "ALL") ||
-    (settings?.includePendingInDirectory ? "ALL" : "ALL");
+  const effectiveStatus = (statusParam as MemberStatus | "ALL") || "ALL";
 
   const initialFilters: DirectoryInitialFilters = {
     q: str("q"),
@@ -87,8 +83,8 @@ export default async function AdminDirectoryPage({
       initialFilters={initialFilters}
       masterData={masterData}
       contactSettings={{
-        allowWhatsappContact: settings?.allowWhatsappContact ?? true,
-        allowPhoneContact: settings?.allowPhoneContact ?? true,
+        allowWhatsappContact: settings.allowWhatsappContact,
+        allowPhoneContact: settings.allowPhoneContact,
       }}
     />
   );

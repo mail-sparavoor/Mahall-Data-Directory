@@ -1,3 +1,5 @@
+import { cache } from "react";
+import { unstable_cache } from "next/cache";
 import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
 import bcrypt from "bcryptjs";
@@ -84,46 +86,65 @@ export async function getSession(): Promise<SessionPayload | null> {
   return verifySessionToken(token);
 }
 
-/**
- * Verifies session AND confirms user/family is still active in PostgreSQL.
- */
-export async function getVerifiedSession(): Promise<SessionPayload | null> {
-  const session = await getSession();
-  if (!session) return null;
-
-  if (session.role === "ADMIN") {
-    const admin = await prisma.adminUser.findUnique({
-      where: { id: session.userId },
+const getCachedAdminStatus = unstable_cache(
+  async (userId: string) => {
+    return prisma.adminUser.findUnique({
+      where: { id: userId },
       select: { id: true, isActive: true, name: true, email: true },
     });
-    if (!admin || !admin.isActive) return null;
+  },
+  ["verified-admin-actor"],
+  { revalidate: 30, tags: ["session-actors"] }
+);
+
+const getCachedFamilyStatus = unstable_cache(
+  async (familyId: string) => {
+    return prisma.family.findUnique({
+      where: { id: familyId },
+      select: {
+        id: true,
+        isActive: true,
+        familyCode: true,
+        familyName: true,
+        headName: true,
+      },
+    });
+  },
+  ["verified-family-actor"],
+  { revalidate: 30, tags: ["session-actors"] }
+);
+
+/**
+ * Verifies session AND confirms user/family is still active in PostgreSQL.
+ * Memoized per-request with React cache() so layout + page never duplicate work.
+ */
+export const getVerifiedSession = cache(
+  async (): Promise<SessionPayload | null> => {
+    const session = await getSession();
+    if (!session) return null;
+
+    if (session.role === "ADMIN") {
+      const admin = await getCachedAdminStatus(session.userId);
+      if (!admin || !admin.isActive) return null;
+      return {
+        role: "ADMIN",
+        userId: admin.id,
+        name: admin.name,
+        email: admin.email,
+      };
+    }
+
+    const family = await getCachedFamilyStatus(session.familyId);
+    if (!family || !family.isActive) return null;
     return {
-      role: "ADMIN",
-      userId: admin.id,
-      name: admin.name,
-      email: admin.email,
+      role: "FAMILY_HEAD",
+      familyId: family.id,
+      familyCode: family.familyCode,
+      familyName: family.familyName,
+      headName: family.headName,
     };
   }
-
-  const family = await prisma.family.findUnique({
-    where: { id: session.familyId },
-    select: {
-      id: true,
-      isActive: true,
-      familyCode: true,
-      familyName: true,
-      headName: true,
-    },
-  });
-  if (!family || !family.isActive) return null;
-  return {
-    role: "FAMILY_HEAD",
-    familyId: family.id,
-    familyCode: family.familyCode,
-    familyName: family.familyName,
-    headName: family.headName,
-  };
-}
+);
 
 export async function setSessionCookie(payload: SessionPayload): Promise<void> {
   const token = await signSessionToken(payload);

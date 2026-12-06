@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidateTag } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { getVerifiedSession } from "@/lib/auth";
 import { logActivity } from "@/lib/activity";
@@ -201,6 +202,9 @@ export async function POST(request: NextRequest) {
         details: { skillName: suggestion.name },
       });
 
+      revalidateTag("master-data", { expire: 0 });
+      revalidateTag("analytics", { expire: 0 });
+
       return NextResponse.json({ ok: true });
     }
 
@@ -268,6 +272,9 @@ export async function POST(request: NextRequest) {
       entityType: "MASTER_DATA",
       details: { type, name },
     });
+
+    revalidateTag("master-data", { expire: 0 });
+    revalidateTag("analytics", { expire: 0 });
 
     return NextResponse.json({ item: created }, { status: 201 });
   } catch (err: unknown) {
@@ -351,6 +358,9 @@ export async function PATCH(request: NextRequest) {
       entityId: id,
       details: { type, name, isActive },
     });
+
+    revalidateTag("master-data", { expire: 0 });
+    revalidateTag("analytics", { expire: 0 });
 
     return NextResponse.json({ ok: true });
   } catch (err) {

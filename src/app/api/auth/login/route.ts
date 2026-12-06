@@ -90,15 +90,7 @@ export async function POST(request: NextRequest) {
 
     if (!family || !family.isActive) {
       return NextResponse.json(
-        { error: "Invalid Primary Mobile Number or Passcode." },
-        { status: 401 }
-      );
-    }
-
-    const valid = await verifySecret(data.passcode, family.passcodeHash);
-    if (!valid) {
-      return NextResponse.json(
-        { error: "Invalid Primary Mobile Number or Passcode." },
+        { error: "No active family found with this mobile number." },
         { status: 401 }
       );
     }

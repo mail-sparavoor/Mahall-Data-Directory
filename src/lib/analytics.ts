@@ -1,185 +1,224 @@
+import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/prisma";
 
-export async function getAdminAnalytics() {
-  const [
-    totalFamilies,
-    members,
-    memberSkills,
-    educations,
-    occupations,
-    pendingSuggestionsCount,
-  ] = await Promise.all([
-    prisma.family.count({ where: { isActive: true } }),
-    prisma.member.findMany({
-      where: { status: { in: ["APPROVED", "PENDING"] } },
-      select: {
-        id: true,
-        status: true,
-        occupationType: true,
-        primaryProfession: true,
-        primaryJobCategory: true,
-        primaryJobLocation: true,
-        isOutsideKerala: true,
-        totalExperienceYears: true,
-        familyId: true,
-      },
-    }),
-    prisma.memberSkill.findMany({
-      where: { member: { status: { in: ["APPROVED", "PENDING"] } } },
-      include: {
-        skill: {
-          include: { skillCategory: true },
-        },
-      },
-    }),
-    prisma.memberEducation.findMany({
-      where: { member: { status: { in: ["APPROVED", "PENDING"] } } },
-      select: {
-        memberId: true,
-        educationTypeName: true,
-        courseName: true,
-        specialisation: true,
-        institutionName: true,
-      },
-    }),
-    prisma.memberOccupation.findMany({
-      where: { member: { status: { in: ["APPROVED", "PENDING"] } } },
-      select: {
-        memberId: true,
-        professionName: true,
-        jobCategoryName: true,
-        jobLocation: true,
-        experienceYears: true,
-      },
-    }),
-    prisma.skillSuggestion.count({ where: { status: "PENDING" } }),
-  ]);
+interface CountRow {
+  name: string;
+  count: bigint | number;
+}
 
-  const totalMembers = members.length;
-  const workingCount = members.filter(
-    (m) => m.occupationType === "WORKING"
-  ).length;
-  const studyingCount = members.filter(
-    (m) => m.occupationType === "STUDYING"
-  ).length;
-  const bothCount = members.filter((m) => m.occupationType === "BOTH").length;
-  const neitherCount = members.filter(
-    (m) => m.occupationType === "NEITHER"
-  ).length;
-  const pendingApprovalCount = members.filter(
-    (m) => m.status === "PENDING"
-  ).length;
-  const outsideKeralaCount = members.filter((m) => m.isOutsideKerala).length;
+function toChartItems(rows: CountRow[]): Array<{ name: string; count: number }> {
+  return rows.map((r) => ({
+    name: r.name,
+    count: Number(r.count),
+  }));
+}
 
-  function tallyUniqueMembers(
-    rows: Array<{ memberId: string; key: string | null | undefined }>
-  ) {
-    const map = new Map<string, Set<string>>();
-    for (const r of rows) {
-      const k = r.key?.trim();
-      if (!k) continue;
-      if (!map.has(k)) map.set(k, new Set());
-      map.get(k)!.add(r.memberId);
-    }
-    return Array.from(map.entries())
-      .map(([name, set]) => ({ name, count: set.size }))
-      .sort((a, b) => b.count - a.count);
-  }
-
-  const byProfession = tallyUniqueMembers(
-    occupations.map((o) => ({ memberId: o.memberId, key: o.professionName }))
-  );
-  const byJobCategory = tallyUniqueMembers(
-    occupations.map((o) => ({ memberId: o.memberId, key: o.jobCategoryName }))
-  );
-  const byLocation = tallyUniqueMembers(
-    occupations.map((o) => ({ memberId: o.memberId, key: o.jobLocation }))
-  );
-
-  // Experience buckets
-  const expBuckets = [
-    { name: "0-2 yrs", bucket: "0-2", count: 0 },
-    { name: "2-5 yrs", bucket: "2-5", count: 0 },
-    { name: "5-10 yrs", bucket: "5-10", count: 0 },
-    { name: "10+ yrs", bucket: "10+", count: 0 },
-  ];
-  for (const m of members) {
-    const exp = m.totalExperienceYears;
-    if (exp === null || exp === undefined) continue;
-    if (exp < 2) expBuckets[0].count++;
-    else if (exp < 5) expBuckets[1].count++;
-    else if (exp < 10) expBuckets[2].count++;
-    else expBuckets[3].count++;
-  }
-
-  const byEducationType = tallyUniqueMembers(
-    educations.map((e) => ({ memberId: e.memberId, key: e.educationTypeName }))
-  );
-  const byCourse = tallyUniqueMembers(
-    educations.map((e) => ({ memberId: e.memberId, key: e.courseName }))
-  );
-  const bySpecialisation = tallyUniqueMembers(
-    educations.map((e) => ({ memberId: e.memberId, key: e.specialisation }))
-  );
-  const byInstitution = tallyUniqueMembers(
-    educations.map((e) => ({ memberId: e.memberId, key: e.institutionName }))
-  );
-
-  const bySkill = tallyUniqueMembers(
-    memberSkills.map((ms) => ({ memberId: ms.memberId, key: ms.skill.name }))
-  );
-  const bySkillCategory = tallyUniqueMembers(
-    memberSkills.map((ms) => ({
-      memberId: ms.memberId,
-      key: ms.skill.skillCategory.name,
-    }))
-  );
-
-  const expertSkillsMap = new Map<string, Set<string>>();
-  for (const ms of memberSkills) {
-    if (
-      ms.expertiseLevel === "Expert" ||
-      ms.expertiseLevel === "Intermediate"
-    ) {
-      if (!expertSkillsMap.has(ms.skill.name)) {
-        expertSkillsMap.set(ms.skill.name, new Set());
-      }
-      expertSkillsMap.get(ms.skill.name)!.add(ms.memberId);
-    }
-  }
-  const byExpertise = Array.from(expertSkillsMap.entries())
-    .map(([name, set]) => ({ name, count: set.size }))
-    .sort((a, b) => b.count - a.count)
-    .slice(0, 8);
-
-  return {
-    keyStats: {
+export const getAdminAnalytics = unstable_cache(
+  async () => {
+    const [
       totalFamilies,
-      totalMembers,
-      workingCount,
-      studyingCount,
-      bothCount,
-      neitherCount,
-      pendingApprovalCount,
+      statusOccStats,
       outsideKeralaCount,
       pendingSuggestionsCount,
-    },
-    professional: {
-      byProfession: byProfession.slice(0, 8),
-      byJobCategory: byJobCategory.slice(0, 8),
-      byLocation: byLocation.slice(0, 8),
-      byExperience: expBuckets,
-    },
-    educational: {
-      byEducationType: byEducationType.slice(0, 8),
-      byCourse: byCourse.slice(0, 8),
-      bySpecialisation: bySpecialisation.slice(0, 8),
-      byInstitution: byInstitution.slice(0, 8),
-    },
-    skills: {
-      bySkill: bySkill.slice(0, 10),
-      bySkillCategory: bySkillCategory.slice(0, 8),
-      byExpertise,
-    },
-  };
-}
+      expRows,
+      byProfessionRows,
+      byJobCategoryRows,
+      byLocationRows,
+      byEducationTypeRows,
+      byCourseRows,
+      bySpecialisationRows,
+      byInstitutionRows,
+      bySkillRows,
+      bySkillCategoryRows,
+      byExpertiseRows,
+    ] = await Promise.all([
+      prisma.family.count({ where: { isActive: true } }),
+      prisma.member.groupBy({
+        by: ["status", "occupationType"],
+        where: { status: { in: ["APPROVED", "PENDING"] } },
+        _count: { _all: true },
+      }),
+      prisma.member.count({
+        where: {
+          status: { in: ["APPROVED", "PENDING"] },
+          isOutsideKerala: true,
+        },
+      }),
+      prisma.skillSuggestion.count({ where: { status: "PENDING" } }),
+      prisma.$queryRaw<Array<{ bucket: string; count: bigint }>>`
+        SELECT
+          CASE
+            WHEN "totalExperienceYears" < 2 THEN '0-2'
+            WHEN "totalExperienceYears" < 5 THEN '2-5'
+            WHEN "totalExperienceYears" < 10 THEN '5-10'
+            ELSE '10+'
+          END AS bucket,
+          COUNT(*)::bigint AS count
+        FROM "Member"
+        WHERE "status" IN ('APPROVED', 'PENDING')
+          AND "totalExperienceYears" IS NOT NULL
+        GROUP BY 1
+      `,
+      prisma.$queryRaw<CountRow[]>`
+        SELECT TRIM(mo."professionName") AS name, COUNT(DISTINCT mo."memberId")::bigint AS count
+        FROM "MemberOccupation" mo
+        INNER JOIN "Member" m ON m."id" = mo."memberId"
+        WHERE m."status" IN ('APPROVED', 'PENDING')
+          AND TRIM(COALESCE(mo."professionName", '')) <> ''
+        GROUP BY 1
+        ORDER BY count DESC, name ASC
+        LIMIT 8
+      `,
+      prisma.$queryRaw<CountRow[]>`
+        SELECT TRIM(mo."jobCategoryName") AS name, COUNT(DISTINCT mo."memberId")::bigint AS count
+        FROM "MemberOccupation" mo
+        INNER JOIN "Member" m ON m."id" = mo."memberId"
+        WHERE m."status" IN ('APPROVED', 'PENDING')
+          AND TRIM(COALESCE(mo."jobCategoryName", '')) <> ''
+        GROUP BY 1
+        ORDER BY count DESC, name ASC
+        LIMIT 8
+      `,
+      prisma.$queryRaw<CountRow[]>`
+        SELECT TRIM(mo."jobLocation") AS name, COUNT(DISTINCT mo."memberId")::bigint AS count
+        FROM "MemberOccupation" mo
+        INNER JOIN "Member" m ON m."id" = mo."memberId"
+        WHERE m."status" IN ('APPROVED', 'PENDING')
+          AND TRIM(COALESCE(mo."jobLocation", '')) <> ''
+        GROUP BY 1
+        ORDER BY count DESC, name ASC
+        LIMIT 8
+      `,
+      prisma.$queryRaw<CountRow[]>`
+        SELECT TRIM(me."educationTypeName") AS name, COUNT(DISTINCT me."memberId")::bigint AS count
+        FROM "MemberEducation" me
+        INNER JOIN "Member" m ON m."id" = me."memberId"
+        WHERE m."status" IN ('APPROVED', 'PENDING')
+          AND TRIM(COALESCE(me."educationTypeName", '')) <> ''
+        GROUP BY 1
+        ORDER BY count DESC, name ASC
+        LIMIT 8
+      `,
+      prisma.$queryRaw<CountRow[]>`
+        SELECT TRIM(me."courseName") AS name, COUNT(DISTINCT me."memberId")::bigint AS count
+        FROM "MemberEducation" me
+        INNER JOIN "Member" m ON m."id" = me."memberId"
+        WHERE m."status" IN ('APPROVED', 'PENDING')
+          AND TRIM(COALESCE(me."courseName", '')) <> ''
+        GROUP BY 1
+        ORDER BY count DESC, name ASC
+        LIMIT 8
+      `,
+      prisma.$queryRaw<CountRow[]>`
+        SELECT TRIM(me."specialisation") AS name, COUNT(DISTINCT me."memberId")::bigint AS count
+        FROM "MemberEducation" me
+        INNER JOIN "Member" m ON m."id" = me."memberId"
+        WHERE m."status" IN ('APPROVED', 'PENDING')
+          AND TRIM(COALESCE(me."specialisation", '')) <> ''
+        GROUP BY 1
+        ORDER BY count DESC, name ASC
+        LIMIT 8
+      `,
+      prisma.$queryRaw<CountRow[]>`
+        SELECT TRIM(me."institutionName") AS name, COUNT(DISTINCT me."memberId")::bigint AS count
+        FROM "MemberEducation" me
+        INNER JOIN "Member" m ON m."id" = me."memberId"
+        WHERE m."status" IN ('APPROVED', 'PENDING')
+          AND TRIM(COALESCE(me."institutionName", '')) <> ''
+        GROUP BY 1
+        ORDER BY count DESC, name ASC
+        LIMIT 8
+      `,
+      prisma.$queryRaw<CountRow[]>`
+        SELECT s."name" AS name, COUNT(DISTINCT ms."memberId")::bigint AS count
+        FROM "MemberSkill" ms
+        INNER JOIN "Member" m ON m."id" = ms."memberId"
+        INNER JOIN "Skill" s ON s."id" = ms."skillId"
+        WHERE m."status" IN ('APPROVED', 'PENDING')
+        GROUP BY s."name"
+        ORDER BY count DESC, name ASC
+        LIMIT 10
+      `,
+      prisma.$queryRaw<CountRow[]>`
+        SELECT sc."name" AS name, COUNT(DISTINCT ms."memberId")::bigint AS count
+        FROM "MemberSkill" ms
+        INNER JOIN "Member" m ON m."id" = ms."memberId"
+        INNER JOIN "Skill" s ON s."id" = ms."skillId"
+        INNER JOIN "SkillCategory" sc ON sc."id" = s."skillCategoryId"
+        WHERE m."status" IN ('APPROVED', 'PENDING')
+        GROUP BY sc."name"
+        ORDER BY count DESC, name ASC
+        LIMIT 8
+      `,
+      prisma.$queryRaw<CountRow[]>`
+        SELECT s."name" AS name, COUNT(DISTINCT ms."memberId")::bigint AS count
+        FROM "MemberSkill" ms
+        INNER JOIN "Member" m ON m."id" = ms."memberId"
+        INNER JOIN "Skill" s ON s."id" = ms."skillId"
+        WHERE m."status" IN ('APPROVED', 'PENDING')
+          AND ms."expertiseLevel" IN ('Expert', 'Intermediate')
+        GROUP BY s."name"
+        ORDER BY count DESC, name ASC
+        LIMIT 8
+      `,
+    ]);
+
+    let totalMembers = 0;
+    let workingCount = 0;
+    let studyingCount = 0;
+    let bothCount = 0;
+    let neitherCount = 0;
+    let pendingApprovalCount = 0;
+
+    for (const row of statusOccStats) {
+      const c = row._count._all;
+      totalMembers += c;
+      if (row.status === "PENDING") pendingApprovalCount += c;
+      if (row.occupationType === "WORKING") workingCount += c;
+      else if (row.occupationType === "STUDYING") studyingCount += c;
+      else if (row.occupationType === "BOTH") bothCount += c;
+      else if (row.occupationType === "NEITHER") neitherCount += c;
+    }
+
+    const expMap = new Map(expRows.map((r) => [r.bucket, Number(r.count)]));
+    const byExperience = [
+      { name: "0-2 yrs", bucket: "0-2", count: expMap.get("0-2") ?? 0 },
+      { name: "2-5 yrs", bucket: "2-5", count: expMap.get("2-5") ?? 0 },
+      { name: "5-10 yrs", bucket: "5-10", count: expMap.get("5-10") ?? 0 },
+      { name: "10+ yrs", bucket: "10+", count: expMap.get("10+") ?? 0 },
+    ];
+
+    return {
+      keyStats: {
+        totalFamilies,
+        totalMembers,
+        workingCount,
+        studyingCount,
+        bothCount,
+        neitherCount,
+        pendingApprovalCount,
+        outsideKeralaCount,
+        pendingSuggestionsCount,
+      },
+      professional: {
+        byProfession: toChartItems(byProfessionRows),
+        byJobCategory: toChartItems(byJobCategoryRows),
+        byLocation: toChartItems(byLocationRows),
+        byExperience,
+      },
+      educational: {
+        byEducationType: toChartItems(byEducationTypeRows),
+        byCourse: toChartItems(byCourseRows),
+        bySpecialisation: toChartItems(bySpecialisationRows),
+        byInstitution: toChartItems(byInstitutionRows),
+      },
+      skills: {
+        bySkill: toChartItems(bySkillRows),
+        bySkillCategory: toChartItems(bySkillCategoryRows),
+        byExpertise: toChartItems(byExpertiseRows),
+      },
+    };
+  },
+  ["admin-analytics"],
+  { revalidate: 60, tags: ["analytics"] }
+);

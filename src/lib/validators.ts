@@ -30,7 +30,6 @@ export const familyLoginSchema = z.object({
     .string()
     .trim()
     .min(7, "Please enter a valid primary mobile number"),
-  passcode: z.string().trim().min(4, "Passcode must be at least 4 characters"),
 });
 
 export const adminLoginSchema = z.object({

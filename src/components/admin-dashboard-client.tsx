@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import dynamic from "next/dynamic";
 import {
   Briefcase,
   ChevronRight,
@@ -11,16 +11,24 @@ import {
   Sparkles,
   Users,
 } from "lucide-react";
-import {
-  Bar,
-  BarChart,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+
+const AdminAnalyticsCharts = dynamic(
+  () =>
+    import("@/components/admin-analytics-charts").then(
+      (mod) => mod.AdminAnalyticsCharts
+    ),
+  {
+    ssr: false,
+    loading: () => (
+      <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="h-80 rounded-xl border border-slate-200 bg-white animate-pulse" />
+        <div className="h-80 rounded-xl border border-slate-200 bg-white animate-pulse" />
+      </section>
+    ),
+  }
+);
 
 export interface AnalyticsPayload {
   keyStats: {
@@ -97,7 +105,6 @@ function ClickableStatList({
 }
 
 export function AdminDashboardClient({ data }: { data: AnalyticsPayload }) {
-  const router = useRouter();
   const { keyStats, professional, educational, skills } = data;
 
   return (
@@ -218,90 +225,11 @@ export function AdminDashboardClient({ data }: { data: AnalyticsPayload }) {
         </Link>
       </section>
 
-      {/* Simple Bar Charts */}
-      <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">
-              Members by Job Category
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="h-64">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart
-                data={professional.byJobCategory}
-                layout="vertical"
-                margin={{ left: 16, right: 20, top: 4, bottom: 4 }}
-              >
-                <XAxis type="number" allowDecimals={false} fontSize={12} />
-                <YAxis
-                  type="category"
-                  dataKey="name"
-                  width={150}
-                  fontSize={11}
-                  tickLine={false}
-                />
-                <Tooltip />
-                <Bar
-                  dataKey="count"
-                  fill="#064E3B"
-                  radius={[0, 4, 4, 0]}
-                  className="cursor-pointer"
-                  onClick={(entry) => {
-                    if (entry?.name) {
-                      router.push(
-                        `/admin/directory?jobCategory=${encodeURIComponent(
-                          String(entry.name)
-                        )}`
-                      );
-                    }
-                  }}
-                />
-              </BarChart>
-            </ResponsiveContainer>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">Most Common Skills</CardTitle>
-          </CardHeader>
-          <CardContent className="h-64">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart
-                data={skills.bySkill.slice(0, 7)}
-                layout="vertical"
-                margin={{ left: 16, right: 20, top: 4, bottom: 4 }}
-              >
-                <XAxis type="number" allowDecimals={false} fontSize={12} />
-                <YAxis
-                  type="category"
-                  dataKey="name"
-                  width={150}
-                  fontSize={11}
-                  tickLine={false}
-                />
-                <Tooltip />
-                <Bar
-                  dataKey="count"
-                  fill="#059669"
-                  radius={[0, 4, 4, 0]}
-                  className="cursor-pointer"
-                  onClick={(entry) => {
-                    if (entry?.name) {
-                      router.push(
-                        `/admin/directory?skill=${encodeURIComponent(
-                          String(entry.name)
-                        )}`
-                      );
-                    }
-                  }}
-                />
-              </BarChart>
-            </ResponsiveContainer>
-          </CardContent>
-        </Card>
-      </section>
+      {/* Simple Bar Charts (loaded lazily to keep initial JS bundle small) */}
+      <AdminAnalyticsCharts
+        byJobCategory={professional.byJobCategory}
+        bySkill={skills.bySkill}
+      />
 
       {/* Professional Statistics */}
       <section className="space-y-3">

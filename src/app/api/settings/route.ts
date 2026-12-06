@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidateTag } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { getVerifiedSession } from "@/lib/auth";
+import { getDirectorySettings } from "@/lib/settings";
 import { directorySettingsSchema } from "@/lib/validators";
 import { logActivity } from "@/lib/activity";
 
@@ -11,14 +13,18 @@ export async function GET() {
   }
 
   const [settings, activityLogs] = await Promise.all([
-    prisma.directorySettings.upsert({
-      where: { id: "default" },
-      update: {},
-      create: { id: "default" },
-    }),
+    getDirectorySettings(),
     prisma.activityLog.findMany({
       orderBy: { createdAt: "desc" },
       take: 40,
+      select: {
+        id: true,
+        actorRole: true,
+        actorLabel: true,
+        action: true,
+        entityType: true,
+        createdAt: true,
+      },
     }),
   ]);
 
@@ -74,6 +80,8 @@ export async function PATCH(request: NextRequest) {
       entityId: "default",
       details: parsed.data,
     });
+
+    revalidateTag("directory-settings", { expire: 0 });
 
     return NextResponse.json({ settings: updated });
   } catch (err) {

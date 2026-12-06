@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { getVerifiedSession } from "@/lib/auth";
+import { getDirectorySettings } from "@/lib/settings";
 import { prisma } from "@/lib/prisma";
 import { AdminSettingsClient } from "@/components/admin-settings-client";
 
@@ -10,39 +11,24 @@ export default async function AdminSettingsPage() {
   if (!session || session.role !== "ADMIN") redirect("/login");
 
   const [settings, logs] = await Promise.all([
-    prisma.directorySettings.upsert({
-      where: { id: "default" },
-      update: {},
-      create: { id: "default" },
-    }),
+    getDirectorySettings(),
     prisma.activityLog.findMany({
       orderBy: { createdAt: "desc" },
       take: 40,
+      select: {
+        id: true,
+        actorRole: true,
+        actorLabel: true,
+        action: true,
+        entityType: true,
+        createdAt: true,
+      },
     }),
   ]);
 
-  const rawFields = (settings.visibleFieldsJson ?? {}) as Record<
-    string,
-    boolean
-  >;
-
   return (
     <AdminSettingsClient
-      initialSettings={{
-        mahallName: settings.mahallName,
-        showMobileToAdminOnly: settings.showMobileToAdminOnly,
-        allowWhatsappContact: settings.allowWhatsappContact,
-        allowPhoneContact: settings.allowPhoneContact,
-        includePendingInDirectory: settings.includePendingInDirectory,
-        requireMemberConsent: settings.requireMemberConsent,
-        visibleFieldsJson: {
-          showDob: rawFields.showDob ?? true,
-          showBloodGroup: rawFields.showBloodGroup ?? true,
-          showOrganization: rawFields.showOrganization ?? true,
-          showWhatsapp: rawFields.showWhatsapp ?? true,
-          showMobile: rawFields.showMobile ?? true,
-        },
-      }}
+      initialSettings={settings}
       activityLogs={logs.map((l) => ({
         id: l.id,
         actorRole: l.actorRole,

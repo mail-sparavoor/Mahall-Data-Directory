@@ -1,5 +1,5 @@
 import { getActiveMasterData } from "@/lib/master-data";
-import { prisma } from "@/lib/prisma";
+import { getDirectorySettings } from "@/lib/settings";
 import { PublicSubmitClient } from "@/components/public-submit-client";
 import type { MasterDataBundle } from "@/components/member-form";
 
@@ -13,10 +13,10 @@ export default async function PublicSubmitPage() {
   try {
     const [md, settings] = await Promise.all([
       getActiveMasterData(),
-      prisma.directorySettings.findUnique({ where: { id: "default" } }),
+      getDirectorySettings(),
     ]);
     masterData = md;
-    if (settings?.mahallName) {
+    if (settings.mahallName) {
       mahallName = settings.mahallName;
     }
   } catch (err) {

@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { MapPin, Pencil, UserPlus } from "lucide-react";
 import { getVerifiedSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { memberFullInclude } from "@/lib/member-service";
+import { directoryMemberSelect } from "@/lib/directory-query";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -21,7 +21,7 @@ export default async function FamilyMembersPage() {
 
   const members = await prisma.member.findMany({
     where: { familyId: session.familyId },
-    include: memberFullInclude,
+    select: directoryMemberSelect,
     orderBy: { createdAt: "asc" },
   });
 

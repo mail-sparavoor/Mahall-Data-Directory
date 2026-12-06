@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidateTag } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { getVerifiedSession, hashSecret } from "@/lib/auth";
 import { updateFamilySchema } from "@/lib/validators";
@@ -151,6 +152,8 @@ export async function PATCH(
       },
     });
 
+    revalidateTag("session-actors", { expire: 0 });
+    revalidateTag("analytics", { expire: 0 });
     return NextResponse.json({ family: updated });
   } catch (err) {
     console.error("Update family error:", err);

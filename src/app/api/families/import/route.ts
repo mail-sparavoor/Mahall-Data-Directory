@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidateTag } from "next/cache";
 import * as XLSX from "xlsx";
 import { prisma } from "@/lib/prisma";
 import { getVerifiedSession, hashSecret } from "@/lib/auth";
@@ -71,6 +72,18 @@ export async function POST(request: NextRequest) {
     let createdMembers = 0;
     const errors: string[] = [];
 
+    // Preload existing families in 1 query to avoid N+1 lookups per row
+    const existingFamilies = await prisma.family.findMany({
+      select: { id: true, familyCode: true, primaryPhoneNormalized: true },
+    });
+    const byCode = new Map<string, string>();
+    const byPhone = new Map<string, string>();
+    for (const f of existingFamilies) {
+      byCode.set(f.familyCode.toUpperCase(), f.id);
+      if (f.primaryPhoneNormalized) byPhone.set(f.primaryPhoneNormalized, f.id);
+    }
+    let nextFamilySeq = 1001 + existingFamilies.length;
+
     for (let i = 0; i < rows.length; i++) {
       const row = rows[i];
       const getVal = (...keys: string[]) => {
@@ -98,38 +111,39 @@ export async function POST(request: NextRequest) {
       }
 
       const primaryPhoneNorm = normalizePhoneKey(primaryPhone);
-      let family = familyCode
-        ? await prisma.family.findUnique({ where: { familyCode } })
-        : primaryPhoneNorm
-          ? await prisma.family.findUnique({
-              where: { primaryPhoneNormalized: primaryPhoneNorm },
-            })
-          : null;
+      let familyId =
+        (familyCode ? byCode.get(familyCode) : undefined) ??
+        (primaryPhoneNorm ? byPhone.get(primaryPhoneNorm) : undefined);
 
-      if (!family) {
-        const finalCode =
-          familyCode ||
-          `MHL-${1000 + (await prisma.family.count()) + i + 1}`;
-        const existingCode = await prisma.family.findUnique({
-          where: { familyCode: finalCode },
+      if (!familyId) {
+        let finalCode = familyCode;
+        if (!finalCode) {
+          while (byCode.has(`MHL-${nextFamilySeq}`)) {
+            nextFamilySeq++;
+          }
+          finalCode = `MHL-${nextFamilySeq++}`;
+        }
+        const createdFam = await prisma.family.create({
+          data: {
+            familyCode: finalCode,
+            familyName: familyName || `Family ${finalCode}`,
+            headName: headName || memberName || "Family Head",
+            wardOrArea: wardOrArea || null,
+            primaryPhone: primaryPhone || null,
+            primaryPhoneNormalized: primaryPhoneNorm || null,
+            passcodeHash,
+            isActive: true,
+            consentGiven: true,
+            consentAt: new Date(),
+          },
+          select: { id: true, familyCode: true, primaryPhoneNormalized: true },
         });
-        family =
-          existingCode ??
-          (await prisma.family.create({
-            data: {
-              familyCode: finalCode,
-              familyName: familyName || `Family ${finalCode}`,
-              headName: headName || memberName || "Family Head",
-              wardOrArea: wardOrArea || null,
-              primaryPhone: primaryPhone || null,
-              primaryPhoneNormalized: primaryPhoneNorm || null,
-              passcodeHash,
-              isActive: true,
-              consentGiven: true,
-              consentAt: new Date(),
-            },
-          }));
-        if (!existingCode) createdFamilies++;
+        familyId = createdFam.id;
+        byCode.set(createdFam.familyCode.toUpperCase(), familyId);
+        if (createdFam.primaryPhoneNormalized) {
+          byPhone.set(createdFam.primaryPhoneNormalized, familyId);
+        }
+        createdFamilies++;
       }
 
       if (memberName) {
@@ -150,7 +164,7 @@ export async function POST(request: NextRequest) {
 
         await prisma.member.create({
           data: {
-            familyId: family.id,
+            familyId,
             fullName: memberName,
             gender: normalizeGender(getVal("gender", "Gender")),
             whatsappNumber: whatsapp || null,
@@ -213,6 +227,7 @@ export async function POST(request: NextRequest) {
       },
     });
 
+    revalidateTag("analytics", { expire: 0 });
     return NextResponse.json({
       createdFamilies,
       createdMembers,

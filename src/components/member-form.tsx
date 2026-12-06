@@ -30,6 +30,7 @@ import { SelectWithOther } from "@/components/select-with-other";
 import {
   INDIAN_EDUCATION_CATALOG,
   getEducationMetaForCourse,
+  loadKeralaSchools,
 } from "@/data/indian-education";
 
 export interface MasterDataBundle {
@@ -186,11 +187,13 @@ export function MemberForm({
   const languagesRef = useRef<HTMLDivElement>(null);
 
   const [skillSearch, setSkillSearch] = useState("");
+  const [languageSearch, setLanguageSearch] = useState("");
   const [skillCategoryFilter, setSkillCategoryFilter] = useState("ALL");
   const [customSkillName, setCustomSkillName] = useState("");
   const [customSkillCategory, setCustomSkillCategory] = useState("");
   const [serverError, setServerError] = useState<string | null>(null);
   const [savingMode, setSavingMode] = useState<"DRAFT" | "SUBMIT" | null>(null);
+  const [, setKeralaSchoolsReady] = useState(false);
 
   useEffect(() => {
     function handleOutside(e: MouseEvent) {
@@ -272,6 +275,24 @@ export function MemberForm({
       submissionAction: role === "ADMIN" ? "APPROVE" : "SUBMIT",
     },
   });
+
+  const watchedEducations = form.watch("educations");
+  const hasSchoolLevelEducation = (watchedEducations || []).some(
+    (edu) =>
+      edu?.educationTypeName === "SSLC or below" ||
+      edu?.educationTypeName === "Higher Secondary"
+  );
+
+  useEffect(() => {
+    if (!hasSchoolLevelEducation) return;
+    let active = true;
+    loadKeralaSchools().then(() => {
+      if (active) setKeralaSchoolsReady(true);
+    });
+    return () => {
+      active = false;
+    };
+  }, [hasSchoolLevelEducation]);
 
   const {
     fields: occupationFields,
@@ -1223,6 +1244,7 @@ export function MemberForm({
                               ) || "";
                             if (
                               prevInst &&
+                              nextMeta.institutions.length > 0 &&
                               !nextMeta.institutions.includes(prevInst)
                             ) {
                               form.setValue(
@@ -1352,125 +1374,165 @@ export function MemberForm({
           Languages &amp; Skills
         </h2>
 
-        {/* Skills Dropdown */}
+        {/* Skills Multi-Select */}
         <div ref={skillsRef} className="relative space-y-2">
           <label className={fieldLabelClass}>Skills</label>
-          <button
-            type="button"
+          <div
+            role="button"
+            tabIndex={0}
             onClick={() => {
               setSkillsOpen(!skillsOpen);
               setLanguagesOpen(false);
             }}
-            className="flex h-11 w-full items-center justify-between rounded-lg border border-slate-200 bg-white px-3.5 text-sm text-left hover:border-slate-300 cursor-pointer"
-          >
-            <span
-              className={
-                selectedSkills.length > 0 ? "text-slate-900" : "text-slate-400"
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                setSkillsOpen(!skillsOpen);
+                setLanguagesOpen(false);
               }
-            >
-              {selectedSkills.length > 0
-                ? `${selectedSkills.length} skill${
-                    selectedSkills.length === 1 ? "" : "s"
-                  } selected`
-                : "Select skills"}
-            </span>
-            <ChevronDown className="h-4 w-4 text-slate-500" />
-          </button>
-
-          {skillsOpen && (
-            <div className="z-20 rounded-xl border border-slate-200 bg-white p-3 shadow-lg space-y-3">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                <div className="relative">
-                  <Search className="h-4 w-4 text-slate-400 absolute left-3 top-3" />
-                  <Input
-                    className="pl-9 h-9"
-                    placeholder="Search skills..."
-                    value={skillSearch}
-                    onChange={(e) => setSkillSearch(e.target.value)}
-                  />
-                </div>
-                <Select
-                  className="h-9"
-                  value={skillCategoryFilter}
-                  onChange={(e) => setSkillCategoryFilter(e.target.value)}
-                >
-                  <option value="ALL">All Skill Categories</option>
-                  {masterData.skillCategories.map((cat) => (
-                    <option key={cat.id} value={cat.id}>
-                      {cat.name}
-                    </option>
-                  ))}
-                </Select>
-              </div>
-
-              <div className="max-h-48 overflow-y-auto divide-y divide-slate-100">
-                {filteredSkills.map((sk) => {
-                  const selected = selectedSkills.find(
-                    (s) => s.skillId === sk.id
-                  );
-                  return (
-                    <div
-                      key={sk.id}
-                      className="flex items-center justify-between py-2 px-1"
+            }}
+            className={`min-h-11 w-full rounded-lg border bg-white px-2.5 py-2 flex flex-wrap items-center justify-between gap-2 cursor-pointer transition-colors ${
+              skillsOpen
+                ? "border-[#064E3B] ring-2 ring-[#064E3B]/15"
+                : "border-slate-200 hover:border-slate-300"
+            }`}
+          >
+            <div className="flex flex-wrap items-center gap-1.5 flex-1">
+              {selectedSkills.length === 0 && skillSuggestions.length === 0 ? (
+                <span className="text-sm text-slate-400 px-1">
+                  Select skills...
+                </span>
+              ) : (
+                <>
+                  {selectedSkills.map((sel) => {
+                    const sk = masterData.skills.find(
+                      (x) => x.id === sel.skillId
+                    );
+                    if (!sk) return null;
+                    return (
+                      <span
+                        key={sel.skillId}
+                        className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-800"
+                      >
+                        <span className="max-w-[160px] truncate">{sk.name}</span>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            toggleSkill(sel.skillId);
+                          }}
+                          className="text-slate-500 hover:text-slate-900 cursor-pointer"
+                          aria-label={`Remove ${sk.name}`}
+                        >
+                          <X className="h-3.5 w-3.5" />
+                        </button>
+                      </span>
+                    );
+                  })}
+                  {skillSuggestions.map((s, idx) => (
+                    <span
+                      key={`sug-${idx}`}
+                      className="inline-flex items-center gap-1.5 rounded-md border border-amber-200 bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-900"
                     >
+                      <span className="max-w-[160px] truncate">
+                        {s.name} (Suggested)
+                      </span>
                       <button
                         type="button"
-                        onClick={() => toggleSkill(sk.id)}
-                        className="flex items-center gap-2.5 text-sm text-slate-800 cursor-pointer"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          form.setValue(
+                            "skillSuggestions",
+                            skillSuggestions.filter((_, i) => i !== idx)
+                          );
+                        }}
+                        className="text-amber-700 hover:text-amber-950 cursor-pointer"
                       >
-                        <span
-                          className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border ${
-                            selected
-                              ? "border-[#064E3B] bg-[#064E3B] text-white"
-                              : "border-slate-300 bg-white"
-                          }`}
-                        >
-                          {selected && <Check className="h-3 w-3" />}
-                        </span>
-                        <span>{sk.name}</span>
-                        <span className="text-xs text-slate-400">
-                          {sk.skillCategory.name}
-                        </span>
+                        <X className="h-3.5 w-3.5" />
                       </button>
+                    </span>
+                  ))}
+                </>
+              )}
+            </div>
+            <ChevronDown
+              className={`h-4 w-4 text-slate-400 shrink-0 transition-transform ${
+                skillsOpen ? "rotate-180" : ""
+              }`}
+            />
+          </div>
 
-                      {selected && (
-                        <select
-                          value={selected.expertiseLevel || "Intermediate"}
-                          onChange={(e) =>
-                            updateSkillLevel(sk.id, e.target.value)
-                          }
-                          className="rounded border border-slate-200 bg-white px-2 py-0.5 text-xs text-slate-700"
-                        >
-                          {EXPERTISE_LEVELS.map((lvl) => (
-                            <option key={lvl} value={lvl}>
-                              {lvl}
-                            </option>
-                          ))}
-                        </select>
-                      )}
-                    </div>
-                  );
-                })}
-                {filteredSkills.length === 0 && (
-                  <p className="text-xs text-slate-500 py-3 text-center">
-                    No matching skills found. Suggest a custom skill below.
-                  </p>
+          {skillsOpen && (
+            <div className="z-20 rounded-xl border border-slate-200 bg-white shadow-lg overflow-hidden">
+              <div className="flex items-center gap-2 border-b border-slate-200 px-3 py-2.5">
+                <Search className="h-4 w-4 text-slate-400 shrink-0" />
+                <input
+                  type="text"
+                  autoFocus
+                  placeholder="Search select..."
+                  value={skillSearch}
+                  onChange={(e) => setSkillSearch(e.target.value)}
+                  className="w-full bg-transparent text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none"
+                />
+                {skillSearch && (
+                  <button
+                    type="button"
+                    onClick={() => setSkillSearch("")}
+                    className="text-slate-400 hover:text-slate-700 cursor-pointer"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
                 )}
               </div>
 
-              <div className="pt-2 border-t border-slate-100 space-y-2">
+              <div className="max-h-60 overflow-y-auto py-1">
+                {filteredSkills.length === 0 ? (
+                  <p className="px-3.5 py-3 text-sm text-slate-500">
+                    No matching skills found.
+                  </p>
+                ) : (
+                  filteredSkills.map((sk) => {
+                    const selected = selectedSkills.find(
+                      (s) => s.skillId === sk.id
+                    );
+                    return (
+                      <button
+                        key={sk.id}
+                        type="button"
+                        onClick={() => toggleSkill(sk.id)}
+                        className={`w-full flex items-center justify-between px-3.5 py-2.5 text-left text-sm transition-colors cursor-pointer ${
+                          selected
+                            ? "bg-[#d6c7a9]/45 text-slate-900 font-medium"
+                            : "text-slate-800 hover:bg-[#d6c7a9]/25"
+                        }`}
+                      >
+                        <span>{sk.name}</span>
+                        <span className="text-xs text-slate-500 flex items-center gap-2">
+                          <span>{sk.skillCategory.name}</span>
+                          {selected && (
+                            <Check className="h-4 w-4 text-[#064E3B]" />
+                          )}
+                        </span>
+                      </button>
+                    );
+                  })
+                )}
+              </div>
+
+              {/* Suggest new skill */}
+              <div className="border-t border-slate-200 bg-slate-50/70 p-2.5 space-y-2">
                 <p className="text-xs font-medium text-slate-600">
                   Suggest a Custom Skill
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                   <Input
-                    className="h-9"
+                    className="h-8 text-xs bg-white"
                     placeholder="Skill name"
                     value={customSkillName}
                     onChange={(e) => setCustomSkillName(e.target.value)}
                   />
                   <Input
-                    className="h-9"
+                    className="h-8 text-xs bg-white"
                     placeholder="Category (optional)"
                     value={customSkillCategory}
                     onChange={(e) => setCustomSkillCategory(e.target.value)}
@@ -1479,6 +1541,7 @@ export function MemberForm({
                     type="button"
                     size="sm"
                     variant="outline"
+                    className="h-8 text-xs"
                     onClick={addCustomSuggestion}
                   >
                     <Plus className="h-3.5 w-3.5" />
@@ -1488,147 +1551,126 @@ export function MemberForm({
               </div>
             </div>
           )}
-
-          {(selectedSkills.length > 0 || skillSuggestions.length > 0) && (
-            <div className="flex flex-wrap gap-1.5 pt-1">
-              {selectedSkills.map((sel) => {
-                const sk = masterData.skills.find((x) => x.id === sel.skillId);
-                if (!sk) return null;
-                return (
-                  <Badge key={sel.skillId} variant="default" className="gap-1.5">
-                    {sk.name}
-                    {sel.expertiseLevel ? ` · ${sel.expertiseLevel}` : ""}
-                    <button
-                      type="button"
-                      onClick={() => toggleSkill(sel.skillId)}
-                      className="hover:text-red-700 cursor-pointer"
-                    >
-                      <X className="h-3 w-3" />
-                    </button>
-                  </Badge>
-                );
-              })}
-              {skillSuggestions.map((s, idx) => (
-                <Badge key={`sug-${idx}`} variant="warning" className="gap-1.5">
-                  {s.name} (Suggested)
-                  <button
-                    type="button"
-                    onClick={() =>
-                      form.setValue(
-                        "skillSuggestions",
-                        skillSuggestions.filter((_, i) => i !== idx)
-                      )
-                    }
-                    className="hover:text-red-700 cursor-pointer"
-                  >
-                    <X className="h-3 w-3" />
-                  </button>
-                </Badge>
-              ))}
-            </div>
-          )}
         </div>
 
-        {/* Languages Known Dropdown */}
+        {/* Languages Known Multi-Select */}
         <div ref={languagesRef} className="relative space-y-2">
           <label className={fieldLabelClass}>Languages Known</label>
-          <button
-            type="button"
+          <div
+            role="button"
+            tabIndex={0}
             onClick={() => {
               setLanguagesOpen(!languagesOpen);
               setSkillsOpen(false);
             }}
-            className="flex h-11 w-full items-center justify-between rounded-lg border border-slate-200 bg-white px-3.5 text-sm text-left hover:border-slate-300 cursor-pointer"
-          >
-            <span
-              className={
-                selectedLanguages.length > 0
-                  ? "text-slate-900"
-                  : "text-slate-400"
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                setLanguagesOpen(!languagesOpen);
+                setSkillsOpen(false);
               }
-            >
-              {selectedLanguages.length > 0
-                ? `${selectedLanguages.length} language${
-                    selectedLanguages.length === 1 ? "" : "s"
-                  } selected`
-                : "Select languages"}
-            </span>
-            <ChevronDown className="h-4 w-4 text-slate-500" />
-          </button>
+            }}
+            className={`min-h-11 w-full rounded-lg border bg-white px-2.5 py-2 flex flex-wrap items-center justify-between gap-2 cursor-pointer transition-colors ${
+              languagesOpen
+                ? "border-[#064E3B] ring-2 ring-[#064E3B]/15"
+                : "border-slate-200 hover:border-slate-300"
+            }`}
+          >
+            <div className="flex flex-wrap items-center gap-1.5 flex-1">
+              {selectedLanguages.length === 0 ? (
+                <span className="text-sm text-slate-400 px-1">
+                  Select languages...
+                </span>
+              ) : (
+                selectedLanguages.map((sel) => {
+                  const lang = masterData.languages.find(
+                    (x) => x.id === sel.languageId
+                  );
+                  if (!lang) return null;
+                  return (
+                    <span
+                      key={sel.languageId}
+                      className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-800"
+                    >
+                      <span className="max-w-[160px] truncate">
+                        {lang.name}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          toggleLanguage(sel.languageId);
+                        }}
+                        className="text-slate-500 hover:text-slate-900 cursor-pointer"
+                        aria-label={`Remove ${lang.name}`}
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </button>
+                    </span>
+                  );
+                })
+              )}
+            </div>
+            <ChevronDown
+              className={`h-4 w-4 text-slate-400 shrink-0 transition-transform ${
+                languagesOpen ? "rotate-180" : ""
+              }`}
+            />
+          </div>
 
           {languagesOpen && (
-            <div className="z-20 rounded-xl border border-slate-200 bg-white p-3 shadow-lg max-h-56 overflow-y-auto divide-y divide-slate-100">
-              {masterData.languages.map((lang) => {
-                const selected = selectedLanguages.find(
-                  (l) => l.languageId === lang.id
-                );
-                return (
-                  <div
-                    key={lang.id}
-                    className="flex items-center justify-between py-2 px-1"
+            <div className="z-20 rounded-xl border border-slate-200 bg-white shadow-lg overflow-hidden">
+              <div className="flex items-center gap-2 border-b border-slate-200 px-3 py-2.5">
+                <Search className="h-4 w-4 text-slate-400 shrink-0" />
+                <input
+                  type="text"
+                  autoFocus
+                  placeholder="Search select..."
+                  value={languageSearch}
+                  onChange={(e) => setLanguageSearch(e.target.value)}
+                  className="w-full bg-transparent text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none"
+                />
+                {languageSearch && (
+                  <button
+                    type="button"
+                    onClick={() => setLanguageSearch("")}
+                    className="text-slate-400 hover:text-slate-700 cursor-pointer"
                   >
-                    <button
-                      type="button"
-                      onClick={() => toggleLanguage(lang.id)}
-                      className="flex items-center gap-2.5 text-sm text-slate-800 cursor-pointer"
-                    >
-                      <span
-                        className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border ${
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                )}
+              </div>
+
+              <div className="max-h-60 overflow-y-auto py-1">
+                {masterData.languages
+                  .filter((lang) =>
+                    lang.name
+                      .toLowerCase()
+                      .includes(languageSearch.trim().toLowerCase())
+                  )
+                  .map((lang) => {
+                    const selected = selectedLanguages.find(
+                      (l) => l.languageId === lang.id
+                    );
+                    return (
+                      <button
+                        key={lang.id}
+                        type="button"
+                        onClick={() => toggleLanguage(lang.id)}
+                        className={`w-full flex items-center justify-between px-3.5 py-2.5 text-left text-sm transition-colors cursor-pointer ${
                           selected
-                            ? "border-[#064E3B] bg-[#064E3B] text-white"
-                            : "border-slate-300 bg-white"
+                            ? "bg-[#d6c7a9]/45 text-slate-900 font-medium"
+                            : "text-slate-800 hover:bg-[#d6c7a9]/25"
                         }`}
                       >
-                        {selected && <Check className="h-3 w-3" />}
-                      </span>
-                      <span>{lang.name}</span>
-                    </button>
-                    {selected && (
-                      <select
-                        value={selected.proficiency || "Fluent"}
-                        onChange={(e) =>
-                          updateLanguageProficiency(lang.id, e.target.value)
-                        }
-                        className="rounded border border-slate-200 bg-white px-2 py-0.5 text-xs text-slate-700"
-                      >
-                        {LANGUAGE_PROFICIENCIES.map((p) => (
-                          <option key={p} value={p}>
-                            {p}
-                          </option>
-                        ))}
-                      </select>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          )}
-
-          {selectedLanguages.length > 0 && (
-            <div className="flex flex-wrap gap-1.5 pt-1">
-              {selectedLanguages.map((sel) => {
-                const lang = masterData.languages.find(
-                  (x) => x.id === sel.languageId
-                );
-                if (!lang) return null;
-                return (
-                  <Badge
-                    key={sel.languageId}
-                    variant="secondary"
-                    className="gap-1.5"
-                  >
-                    {lang.name}
-                    {sel.proficiency ? ` · ${sel.proficiency}` : ""}
-                    <button
-                      type="button"
-                      onClick={() => toggleLanguage(sel.languageId)}
-                      className="hover:text-red-700 cursor-pointer"
-                    >
-                      <X className="h-3 w-3" />
-                    </button>
-                  </Badge>
-                );
-              })}
+                        <span>{lang.name}</span>
+                        {selected && (
+                          <Check className="h-4 w-4 text-[#064E3B]" />
+                        )}
+                      </button>
+                    );
+                  })}
+              </div>
             </div>
           )}
         </div>

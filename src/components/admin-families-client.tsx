@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   Check,
+  ChevronLeft,
+  ChevronRight,
   Copy,
   FileUp,
   Home,
@@ -40,11 +42,19 @@ export interface AdminFamilyRow {
 
 export function AdminFamiliesClient({
   initialFamilies,
+  pagination,
 }: {
   initialFamilies: AdminFamilyRow[];
+  pagination: {
+    total: number;
+    page: number;
+    pageSize: number;
+    totalPages: number;
+    initialQuery: string;
+  };
 }) {
   const router = useRouter();
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState(pagination.initialQuery);
   const [showCreate, setShowCreate] = useState(false);
   const [showImport, setShowImport] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
@@ -73,17 +83,15 @@ export function AdminFamiliesClient({
   const [importing, setImporting] = useState(false);
   const [importResult, setImportResult] = useState<string | null>(null);
 
-  const filtered = initialFamilies.filter((f) => {
-    const q = search.trim().toLowerCase();
-    if (!q) return true;
-    return (
-      f.familyCode.toLowerCase().includes(q) ||
-      f.familyName.toLowerCase().includes(q) ||
-      f.headName.toLowerCase().includes(q) ||
-      (f.primaryPhone || "").toLowerCase().includes(q) ||
-      (f.wardOrArea || "").toLowerCase().includes(q)
-    );
-  });
+  function navigateFamilies(nextQ: string, nextPage: number) {
+    const sp = new URLSearchParams();
+    if (nextQ.trim()) sp.set("q", nextQ.trim());
+    if (nextPage > 1) sp.set("page", String(nextPage));
+    const qs = sp.toString();
+    router.push(qs ? `/admin/families?${qs}` : "/admin/families");
+  }
+
+  const filtered = initialFamilies;
 
   async function handleCreateFamily(e: React.FormEvent) {
     e.preventDefault();
@@ -390,15 +398,26 @@ export function AdminFamiliesClient({
       )}
 
       {/* Search */}
-      <div className="relative max-w-md">
-        <Search className="h-4 w-4 text-slate-400 absolute left-3 top-3" />
-        <Input
-          className="pl-9"
-          placeholder="Search families by name, primary phone, head, or ward..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
-      </div>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          navigateFamilies(search, 1);
+        }}
+        className="flex items-center gap-2 max-w-lg"
+      >
+        <div className="relative flex-1">
+          <Search className="h-4 w-4 text-slate-400 absolute left-3 top-3" />
+          <Input
+            className="pl-9"
+            placeholder="Search families by name, primary phone, head, or ward..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+        </div>
+        <Button type="submit" variant="outline">
+          Search
+        </Button>
+      </form>
 
       {/* Table */}
       <Card className="overflow-hidden">
@@ -492,6 +511,37 @@ export function AdminFamiliesClient({
           </table>
         </div>
       </Card>
+
+      {pagination.totalPages > 1 && (
+        <div className="flex items-center justify-between pt-1">
+          <p className="text-xs text-slate-500">
+            Showing page {pagination.page} of {pagination.totalPages} (
+            {pagination.total} families)
+          </p>
+          <div className="flex items-center gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={pagination.page <= 1}
+              onClick={() => navigateFamilies(search, pagination.page - 1)}
+            >
+              <ChevronLeft className="h-4 w-4" />
+              Previous
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={pagination.page >= pagination.totalPages}
+              onClick={() => navigateFamilies(search, pagination.page + 1)}
+            >
+              Next
+              <ChevronRight className="h-4 w-4" />
+            </Button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

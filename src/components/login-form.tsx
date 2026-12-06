@@ -20,7 +20,6 @@ export function LoginForm() {
   const router = useRouter();
   const [mode, setMode] = useState<"FAMILY" | "ADMIN">("FAMILY");
   const [primaryPhone, setPrimaryPhone] = useState("");
-  const [passcode, setPasscode] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -34,7 +33,7 @@ export function LoginForm() {
     try {
       const payload =
         mode === "FAMILY"
-          ? { mode: "FAMILY", primaryPhone: primaryPhone.trim(), passcode }
+          ? { mode: "FAMILY", primaryPhone: primaryPhone.trim() }
           : { mode: "ADMIN", email: email.trim(), password };
 
       const res = await fetch("/api/auth/login", {
@@ -129,18 +128,6 @@ export function LoginForm() {
                   />
                 </div>
               </div>
-              <div>
-                <Label htmlFor="passcode">Family Passcode</Label>
-                <Input
-                  id="passcode"
-                  type="password"
-                  placeholder="Enter your family passcode"
-                  value={passcode}
-                  onChange={(e) => setPasscode(e.target.value)}
-                  required
-                  autoComplete="current-password"
-                />
-              </div>
             </>
           ) : (
             <>
@@ -209,8 +196,7 @@ export function LoginForm() {
           {mode === "FAMILY" ? (
             <p>
               Primary Number: <code className="font-semibold">9847011223</code>{" "}
-              (or <code className="font-semibold">9447122334</code>) &middot;
-              Passcode: <code className="font-semibold">123456</code>
+              (or <code className="font-semibold">9447122334</code>)
             </p>
           ) : (
             <p>

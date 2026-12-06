@@ -82,7 +82,10 @@ model Family {
   activityLogs           ActivityLog[]
 
   @@index([familyName])
+  @@index([headName])
+  @@index([wardOrArea])
   @@index([isActive])
+  @@index([isActive, familyCode])
 }
 
 model JobCategory {
@@ -93,6 +96,8 @@ model JobCategory {
   createdAt   DateTime           @default(now())
   professions Profession[]
   occupations MemberOccupation[]
+
+  @@index([isActive])
 }
 
 model Profession {
@@ -105,6 +110,7 @@ model Profession {
   occupations   MemberOccupation[]
 
   @@index([jobCategoryId])
+  @@index([isActive])
 }
 
 model EducationType {
@@ -115,6 +121,8 @@ model EducationType {
   createdAt  DateTime          @default(now())
   courses    Course[]
   educations MemberEducation[]
+
+  @@index([isActive, sortOrder])
 }
 
 model Course {
@@ -128,6 +136,7 @@ model Course {
 
   @@unique([name, educationTypeId])
   @@index([name])
+  @@index([isActive, educationTypeId])
 }
 
 model SkillCategory {
@@ -136,6 +145,8 @@ model SkillCategory {
   isActive  Boolean  @default(true)
   createdAt DateTime @default(now())
   skills    Skill[]
+
+  @@index([isActive])
 }
 
 model Skill {
@@ -151,6 +162,7 @@ model Skill {
   @@unique([name, skillCategoryId])
   @@index([name])
   @@index([skillCategoryId])
+  @@index([isActive, isApproved])
 }
 
 model SkillSuggestion {
@@ -172,6 +184,8 @@ model Language {
   isActive        Boolean          @default(true)
   createdAt       DateTime         @default(now())
   memberLanguages MemberLanguage[]
+
+  @@index([isActive])
 }
 
 model Member {
@@ -217,6 +231,12 @@ model Member {
   @@index([primaryJobLocation])
   @@index([bloodGroup])
   @@index([isOutsideKerala])
+  @@index([maritalStatus])
+  @@index([spouseOfId])
+  @@index([status, occupationType])
+  @@index([status, isOutsideKerala])
+  @@index([status, updatedAt(sort: Desc), fullName(sort: Asc)])
+  @@index([familyId, status])
 }
 
 model MemberOccupation {
@@ -322,4 +342,5 @@ model ActivityLog {
   @@index([entityType])
   @@index([entityId])
   @@index([familyId])
+  @@index([entityType, entityId, createdAt(sort: Desc)])
 }

@@ -1,66 +1,34 @@
 import { redirect } from "next/navigation";
 import { getVerifiedSession } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
-import {
-  AdminFamiliesClient,
-  AdminFamilyRow,
-} from "@/components/admin-families-client";
+import { queryPaginatedFamilies } from "@/lib/family-query";
+import { AdminFamiliesClient } from "@/components/admin-families-client";
 
 export const dynamic = "force-dynamic";
 
-export default async function AdminFamiliesPage() {
+export default async function AdminFamiliesPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const session = await getVerifiedSession();
   if (!session || session.role !== "ADMIN") redirect("/login");
 
-  const families = await prisma.family.findMany({
-    orderBy: { familyCode: "asc" },
-    select: {
-      id: true,
-      familyCode: true,
-      familyName: true,
-      headName: true,
-      wardOrArea: true,
-      primaryPhone: true,
-      isActive: true,
-      members: {
-        select: { id: true, status: true },
-      },
-    },
-  });
+  const sp = await searchParams;
+  const q = typeof sp.q === "string" ? sp.q : "";
+  const page = Math.max(1, Number(typeof sp.page === "string" ? sp.page : 1));
 
-  const rows: AdminFamilyRow[] = families.map((f) => {
-    const totalMembers = f.members.length;
-    const approvedCount = f.members.filter((m) => m.status === "APPROVED").length;
-    const pendingCount = f.members.filter((m) => m.status === "PENDING").length;
-    const draftCount = f.members.filter((m) => m.status === "DRAFT").length;
-    const rejectedCount = f.members.filter((m) => m.status === "REJECTED").length;
+  const data = await queryPaginatedFamilies({ q, page, pageSize: 25 });
 
-    let completionStatus: AdminFamilyRow["stats"]["completionStatus"] =
-      "NOT_STARTED";
-    if (totalMembers > 0 && approvedCount === totalMembers) {
-      completionStatus = "COMPLETE";
-    } else if (totalMembers > 0) {
-      completionStatus = "IN_PROGRESS";
-    }
-
-    return {
-      id: f.id,
-      familyCode: f.familyCode,
-      familyName: f.familyName,
-      headName: f.headName,
-      wardOrArea: f.wardOrArea,
-      primaryPhone: f.primaryPhone,
-      isActive: f.isActive,
-      stats: {
-        totalMembers,
-        approvedCount,
-        pendingCount,
-        draftCount,
-        rejectedCount,
-        completionStatus,
-      },
-    };
-  });
-
-  return <AdminFamiliesClient initialFamilies={rows} />;
+  return (
+    <AdminFamiliesClient
+      initialFamilies={data.items}
+      pagination={{
+        total: data.total,
+        page: data.page,
+        pageSize: data.pageSize,
+        totalPages: data.totalPages,
+        initialQuery: q,
+      }}
+    />
+  );
 }

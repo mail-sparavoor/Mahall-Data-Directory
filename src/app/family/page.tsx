@@ -15,12 +15,28 @@ export default async function FamilyDashboardPage() {
 
   const family = await prisma.family.findUnique({
     where: { id: session.familyId },
-    include: {
+    select: {
+      id: true,
+      familyCode: true,
+      familyName: true,
+      headName: true,
+      wardOrArea: true,
+      address: true,
+      primaryPhone: true,
       members: {
         orderBy: { createdAt: "asc" },
-        include: {
-          educations: true,
-          skills: { include: { skill: true } },
+        select: {
+          id: true,
+          fullName: true,
+          status: true,
+          occupationType: true,
+          primaryProfession: true,
+          primaryJobLocation: true,
+          educations: {
+            take: 1,
+            orderBy: { createdAt: "asc" },
+            select: { courseName: true },
+          },
         },
       },
     },

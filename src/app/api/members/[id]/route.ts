@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidateTag } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { getVerifiedSession } from "@/lib/auth";
 import {
@@ -108,6 +109,8 @@ export async function PATCH(
         },
       });
 
+      revalidateTag("analytics", { expire: 0 });
+
       return NextResponse.json({ member: updated });
     }
 
@@ -146,6 +149,8 @@ export async function PATCH(
       entityId: id,
       details: { fullName: updated.fullName, status: updated.status },
     });
+
+    revalidateTag("analytics", { expire: 0 });
 
     return NextResponse.json({ member: updated });
   } catch (err) {
@@ -196,6 +201,8 @@ export async function DELETE(
     entityId: id,
     details: { fullName: existing.fullName },
   });
+
+  revalidateTag("analytics", { expire: 0 });
 
   return NextResponse.json({ ok: true });
 }

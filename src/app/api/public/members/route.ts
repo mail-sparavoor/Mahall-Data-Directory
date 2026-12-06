@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidateTag } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { verifyPublicSubmissionToken } from "@/lib/auth";
 import { memberUpsertSchema } from "@/lib/validators";
@@ -71,6 +72,8 @@ export async function POST(request: NextRequest) {
         status: member.status,
       },
     });
+
+    revalidateTag("analytics", { expire: 0 });
 
     return NextResponse.json(
       {

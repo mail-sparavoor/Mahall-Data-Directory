@@ -1,5 +1,3 @@
-import keralaSchoolsData from "./kerala-schools.json";
-
 export const INDIAN_EDUCATION_CATALOG: Array<{
   type: string;
   sortOrder: number;
@@ -160,11 +158,37 @@ export const INDIAN_EDUCATION_CATALOG: Array<{
   },
 ];
 
-// Institution Pools
-const SCHOOL_INSTITUTIONS: string[] = keralaSchoolsData.allSchools;
+// Institution Pools (Kerala school lists loaded lazily on demand)
+let SCHOOL_INSTITUTIONS: string[] = [];
+let HIGHER_SECONDARY_SCHOOLS: string[] = [];
+let keralaSchoolsLoadPromise: Promise<{
+  allSchools: string[];
+  higherSecondarySchools: string[];
+}> | null = null;
 
-const HIGHER_SECONDARY_SCHOOLS: string[] =
-  keralaSchoolsData.higherSecondarySchools;
+export async function loadKeralaSchools(): Promise<{
+  allSchools: string[];
+  higherSecondarySchools: string[];
+}> {
+  if (SCHOOL_INSTITUTIONS.length > 0 && HIGHER_SECONDARY_SCHOOLS.length > 0) {
+    return {
+      allSchools: SCHOOL_INSTITUTIONS,
+      higherSecondarySchools: HIGHER_SECONDARY_SCHOOLS,
+    };
+  }
+  if (!keralaSchoolsLoadPromise) {
+    keralaSchoolsLoadPromise = import("./kerala-schools.json").then((mod) => {
+      const data = mod.default ?? mod;
+      SCHOOL_INSTITUTIONS = data.allSchools;
+      HIGHER_SECONDARY_SCHOOLS = data.higherSecondarySchools;
+      return {
+        allSchools: SCHOOL_INSTITUTIONS,
+        higherSecondarySchools: HIGHER_SECONDARY_SCHOOLS,
+      };
+    });
+  }
+  return keralaSchoolsLoadPromise;
+}
 
 const HIGHER_SECONDARY_STREAMS = [
   "Science (Biology / Maths)",

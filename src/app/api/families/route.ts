@@ -1,9 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidateTag } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { getVerifiedSession, hashSecret } from "@/lib/auth";
 import { createFamilySchema } from "@/lib/validators";
 import { logActivity } from "@/lib/activity";
 import { normalizePhoneKey } from "@/lib/utils";
+import { queryPaginatedFamilies } from "@/lib/family-query";
 
 export async function GET(request: NextRequest) {
   const session = await getVerifiedSession();
@@ -40,86 +42,22 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ families: family ? [family] : [] });
   }
 
-  // Admin: list all families with search & completion metrics
+  // Admin: paginated families list with SQL-aggregated member stats
   const q = request.nextUrl.searchParams.get("q")?.trim() || "";
-  const where = q
-    ? {
-        OR: [
-          { familyCode: { contains: q, mode: "insensitive" as const } },
-          { familyName: { contains: q, mode: "insensitive" as const } },
-          { headName: { contains: q, mode: "insensitive" as const } },
-          { wardOrArea: { contains: q, mode: "insensitive" as const } },
-        ],
-      }
-    : {};
+  const page = Math.max(1, Number(request.nextUrl.searchParams.get("page") || 1));
+  const pageSize = Math.min(
+    100,
+    Math.max(1, Number(request.nextUrl.searchParams.get("pageSize") || 25))
+  );
 
-  const families = await prisma.family.findMany({
-    where,
-    select: {
-      id: true,
-      familyCode: true,
-      familyName: true,
-      headName: true,
-      wardOrArea: true,
-      address: true,
-      primaryPhone: true,
-      isActive: true,
-      consentGiven: true,
-      consentAt: true,
-      createdAt: true,
-      updatedAt: true,
-      members: {
-        select: {
-          id: true,
-          status: true,
-          consentGiven: true,
-          educations: { select: { id: true } },
-          skills: { select: { id: true } },
-        },
-      },
-    },
-    orderBy: [{ familyCode: "asc" }],
+  const result = await queryPaginatedFamilies({ q, page, pageSize });
+  return NextResponse.json({
+    families: result.items,
+    total: result.total,
+    page: result.page,
+    pageSize: result.pageSize,
+    totalPages: result.totalPages,
   });
-
-  const formatted = families.map((f) => {
-    const totalMembers = f.members.length;
-    const approvedCount = f.members.filter((m) => m.status === "APPROVED").length;
-    const pendingCount = f.members.filter((m) => m.status === "PENDING").length;
-    const draftCount = f.members.filter((m) => m.status === "DRAFT").length;
-    const rejectedCount = f.members.filter((m) => m.status === "REJECTED").length;
-
-    let completionStatus: "NOT_STARTED" | "IN_PROGRESS" | "COMPLETE" =
-      "NOT_STARTED";
-    if (totalMembers > 0 && approvedCount === totalMembers) {
-      completionStatus = "COMPLETE";
-    } else if (totalMembers > 0) {
-      completionStatus = "IN_PROGRESS";
-    }
-
-    return {
-      id: f.id,
-      familyCode: f.familyCode,
-      familyName: f.familyName,
-      headName: f.headName,
-      wardOrArea: f.wardOrArea,
-      address: f.address,
-      primaryPhone: f.primaryPhone,
-      isActive: f.isActive,
-      consentGiven: f.consentGiven,
-      createdAt: f.createdAt,
-      updatedAt: f.updatedAt,
-      stats: {
-        totalMembers,
-        approvedCount,
-        pendingCount,
-        draftCount,
-        rejectedCount,
-        completionStatus,
-      },
-    };
-  });
-
-  return NextResponse.json({ families: formatted });
 }
 
 async function generateNextFamilyCode(): Promise<string> {
@@ -227,6 +165,7 @@ export async function POST(request: NextRequest) {
       details: { familyCode: family.familyCode, familyName: family.familyName },
     });
 
+    revalidateTag("analytics", { expire: 0 });
     return NextResponse.json({ family }, { status: 201 });
   } catch (err) {
     console.error("Create family error:", err);

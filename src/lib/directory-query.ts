@@ -1,6 +1,69 @@
 import { MemberStatus, OccupationType, Prisma } from "@prisma/client";
 import { prisma } from "./prisma";
-import { memberFullInclude } from "./member-service";
+
+export const directoryMemberSelect = {
+  id: true,
+  familyId: true,
+  fullName: true,
+  gender: true,
+  bloodGroup: true,
+  whatsappNumber: true,
+  mobileNumber: true,
+  occupationType: true,
+  primaryProfession: true,
+  primaryJobCategory: true,
+  primaryOrganization: true,
+  primaryJobLocation: true,
+  isOutsideKerala: true,
+  totalExperienceYears: true,
+  status: true,
+  rejectionReason: true,
+  family: {
+    select: {
+      id: true,
+      familyCode: true,
+      familyName: true,
+      wardOrArea: true,
+    },
+  },
+  educations: {
+    orderBy: { createdAt: "asc" as const },
+    take: 2,
+    select: {
+      id: true,
+      educationTypeName: true,
+      courseName: true,
+      specialisation: true,
+      institutionName: true,
+      qualificationStatus: true,
+    },
+  },
+  skills: {
+    take: 5,
+    select: {
+      id: true,
+      expertiseLevel: true,
+      skill: {
+        select: {
+          id: true,
+          name: true,
+          skillCategory: {
+            select: { name: true },
+          },
+        },
+      },
+    },
+  },
+  languages: {
+    take: 3,
+    select: {
+      id: true,
+      language: {
+        select: { id: true, name: true },
+      },
+    },
+  },
+} satisfies Prisma.MemberSelect;
 
 export interface DirectoryFilters {
   q?: string;
@@ -274,7 +337,7 @@ export async function queryDirectoryMembers(filters: DirectoryFilters) {
     prisma.member.count({ where }),
     prisma.member.findMany({
       where,
-      include: memberFullInclude,
+      select: directoryMemberSelect,
       orderBy: [{ updatedAt: "desc" }, { fullName: "asc" }],
       skip: (page - 1) * pageSize,
       take: pageSize,
