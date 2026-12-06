@@ -12,7 +12,7 @@ export default async function LoginPage() {
 
   return (
     <main className="min-h-screen flex items-center justify-center bg-[#F8FAFC] px-4 py-10">
-      <LoginForm />
+      <LoginForm fixedMode="FAMILY" />
     </main>
   );
 }

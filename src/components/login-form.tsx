@@ -16,9 +16,13 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
-export function LoginForm() {
+export function LoginForm({
+  fixedMode = "FAMILY",
+}: {
+  fixedMode?: "FAMILY" | "ADMIN";
+}) {
   const router = useRouter();
-  const [mode, setMode] = useState<"FAMILY" | "ADMIN">("FAMILY");
+  const mode = fixedMode;
   const [primaryPhone, setPrimaryPhone] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -72,39 +76,6 @@ export function LoginForm() {
               Authorized Family &amp; Administration Portal
             </p>
           </div>
-        </div>
-
-        <div className="grid grid-cols-2 gap-2 pt-2">
-          <button
-            type="button"
-            onClick={() => {
-              setMode("FAMILY");
-              setError(null);
-            }}
-            className={`flex items-center justify-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium cursor-pointer ${
-              mode === "FAMILY"
-                ? "border-[#064E3B] bg-[#064E3B] text-white"
-                : "border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100"
-            }`}
-          >
-            <Users className="h-4 w-4" />
-            Family Login
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setMode("ADMIN");
-              setError(null);
-            }}
-            className={`flex items-center justify-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium cursor-pointer ${
-              mode === "ADMIN"
-                ? "border-[#064E3B] bg-[#064E3B] text-white"
-                : "border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100"
-            }`}
-          >
-            <ShieldCheck className="h-4 w-4" />
-            Admin Login
-          </button>
         </div>
       </CardHeader>
 
@@ -169,43 +140,6 @@ export function LoginForm() {
             {loading ? "Signing in..." : "Sign In"}
           </Button>
         </form>
-
-        <div className="rounded-lg border border-emerald-200 bg-emerald-50/70 p-3 flex items-center justify-between gap-2">
-          <div className="text-xs">
-            <p className="font-semibold text-[#064E3B]">
-              Quick Member Submission Link
-            </p>
-            <p className="text-slate-600">
-              Confirm your family with your primary number and submit member
-              details directly.
-            </p>
-          </div>
-          <Link
-            href="/submit"
-            className="shrink-0 inline-flex items-center gap-1 rounded-md bg-[#064E3B] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#053f30]"
-          >
-            Open
-            <ArrowRight className="h-3.5 w-3.5" />
-          </Link>
-        </div>
-
-        <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs text-slate-600 space-y-1">
-          <p className="font-medium text-slate-700">
-            Default Verification Credentials:
-          </p>
-          {mode === "FAMILY" ? (
-            <p>
-              Primary Number: <code className="font-semibold">9847011223</code>{" "}
-              (or <code className="font-semibold">9447122334</code>)
-            </p>
-          ) : (
-            <p>
-              Email: <code className="font-semibold">admin@mahall.org</code>{" "}
-              &middot; Password:{" "}
-              <code className="font-semibold">Admin@1234</code>
-            </p>
-          )}
-        </div>
       </CardContent>
     </Card>
   );

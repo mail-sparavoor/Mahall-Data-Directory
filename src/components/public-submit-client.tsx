@@ -103,13 +103,6 @@ export function PublicSubmitClient({
               </p>
             </div>
           </div>
-
-          <Link
-            href="/login"
-            className="text-xs font-medium text-[#064E3B] hover:underline"
-          >
-            Family / Admin Sign In →
-          </Link>
         </header>
 
         {/* Step 1: Enter Family Primary Phone Number */}
