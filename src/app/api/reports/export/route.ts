@@ -115,6 +115,7 @@ export async function GET(request: NextRequest) {
     "Family Name": m.family.familyName,
     "Full Name": m.fullName,
     Gender: m.gender,
+    "Marital Status": m.maritalStatus,
     "Date of Birth": formatDate(m.dateOfBirth),
     "Blood Group": m.bloodGroup || "",
     "WhatsApp Number": m.whatsappNumber || "",

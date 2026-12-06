@@ -52,6 +52,7 @@ export default async function EditFamilyMemberPage({
             ? member.dateOfBirth.toISOString()
             : null,
           gender: member.gender,
+          maritalStatus: member.maritalStatus,
           whatsappNumber: member.whatsappNumber,
           mobileNumber: member.mobileNumber,
           bloodGroup: member.bloodGroup,

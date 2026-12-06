@@ -83,6 +83,12 @@ export const memberFullInclude = {
       language: true,
     },
   },
+  spouseOf: {
+    select: { id: true, fullName: true },
+  },
+  spouses: {
+    select: { id: true, fullName: true },
+  },
 } satisfies Prisma.MemberInclude;
 
 export async function createMemberWithRelations(params: {
@@ -102,6 +108,10 @@ export async function createMemberWithRelations(params: {
         fullName: input.fullName.trim(),
         dateOfBirth: input.dateOfBirth ? new Date(input.dateOfBirth) : null,
         gender: input.gender,
+        maritalStatus: input.maritalStatus ?? "SINGLE",
+        ...(input.spouseOfId !== undefined
+          ? { spouseOfId: input.spouseOfId || null }
+          : {}),
         whatsappNumber: input.whatsappNumber?.trim() || null,
         mobileNumber: input.mobileNumber?.trim() || null,
         bloodGroup: input.bloodGroup?.trim() || null,
@@ -200,6 +210,10 @@ export async function updateMemberWithRelations(params: {
         fullName: input.fullName.trim(),
         dateOfBirth: input.dateOfBirth ? new Date(input.dateOfBirth) : null,
         gender: input.gender,
+        maritalStatus: input.maritalStatus ?? "SINGLE",
+        ...(input.spouseOfId !== undefined
+          ? { spouseOfId: input.spouseOfId || null }
+          : {}),
         whatsappNumber: input.whatsappNumber?.trim() || null,
         mobileNumber: input.mobileNumber?.trim() || null,
         bloodGroup: input.bloodGroup?.trim() || null,

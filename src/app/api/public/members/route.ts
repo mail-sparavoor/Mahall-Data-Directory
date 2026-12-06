@@ -78,6 +78,9 @@ export async function POST(request: NextRequest) {
         member: {
           id: member.id,
           fullName: member.fullName,
+          gender: member.gender,
+          maritalStatus: member.maritalStatus,
+          familyId: member.familyId,
           status: member.status,
         },
       },

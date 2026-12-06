@@ -114,6 +114,37 @@ export default async function AdminMemberProfilePage({
               <p className="font-medium text-slate-900">{member.gender}</p>
             </div>
             <div>
+              <p className="text-xs text-slate-500">Marital Status</p>
+              <p className="font-medium text-slate-900">
+                {member.maritalStatus}
+                {member.spouseOf ? (
+                  <>
+                    {" "}
+                    (Spouse of{" "}
+                    <Link
+                      href={`/admin/members/${member.spouseOf.id}`}
+                      className="text-[#064E3B] underline"
+                    >
+                      {member.spouseOf.fullName}
+                    </Link>
+                    )
+                  </>
+                ) : member.spouses.length > 0 ? (
+                  <>
+                    {" "}
+                    (Spouse:{" "}
+                    <Link
+                      href={`/admin/members/${member.spouses[0].id}`}
+                      className="text-[#064E3B] underline"
+                    >
+                      {member.spouses[0].fullName}
+                    </Link>
+                    )
+                  </>
+                ) : null}
+              </p>
+            </div>
+            <div>
               <p className="text-xs text-slate-500">Date of Birth</p>
               <p className="font-medium text-slate-900">
                 {formatDate(member.dateOfBirth)}

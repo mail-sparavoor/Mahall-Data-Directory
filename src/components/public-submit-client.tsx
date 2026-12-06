@@ -39,7 +39,12 @@ export function PublicSubmitClient({
     null
   );
   const [submissionToken, setSubmissionToken] = useState<string | null>(null);
-  const [submittedName, setSubmittedName] = useState<string>("");
+  const [submittedNames, setSubmittedNames] = useState<string[]>([]);
+  const [spouseContext, setSpouseContext] = useState<{
+    spouseOfId: string;
+    spouseOfName: string;
+    defaultGender: "MALE" | "FEMALE";
+  } | null>(null);
   const [formKey, setFormKey] = useState(0);
 
   async function handleVerifyFamily(e: React.FormEvent) {
@@ -74,6 +79,8 @@ export function PublicSubmitClient({
     setVerifiedFamily(null);
     setSubmissionToken(null);
     setPrimaryPhone("");
+    setSpouseContext(null);
+    setSubmittedNames([]);
     setError(null);
     setStep("VERIFY");
   }
@@ -233,10 +240,26 @@ export function PublicSubmitClient({
               redirectAfterSave="/submit"
               customSubmitEndpoint="/api/public/members"
               submissionToken={submissionToken}
+              spouseContext={spouseContext}
               hideDraftButton
               hideCancelButton
+              onAddSpouseNext={(member) => {
+                setSubmittedNames((prev) => [...prev, member.fullName]);
+                setSpouseContext({
+                  spouseOfId: member.id,
+                  spouseOfName: member.fullName,
+                  defaultGender:
+                    member.gender === "FEMALE" ? "MALE" : "FEMALE",
+                });
+                setFormKey((k) => k + 1);
+                if (typeof window !== "undefined") {
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                }
+              }}
               onSuccess={(data) => {
-                setSubmittedName(data.member?.fullName || "Member");
+                const name = data.member?.fullName || "Member";
+                setSubmittedNames((prev) => [...prev, name]);
+                setSpouseContext(null);
                 setStep("SUCCESS");
               }}
             />
@@ -255,15 +278,23 @@ export function PublicSubmitClient({
                   Member Details Submitted
                 </h2>
                 <p className="text-sm text-slate-600">
-                  <strong>{submittedName}</strong> has been submitted for{" "}
-                  <strong>{verifiedFamily.familyName}</strong> and is pending
-                  review by the Mahall administration.
+                  <strong>
+                    {submittedNames.length > 0
+                      ? submittedNames.join(" & ")
+                      : "Member"}
+                  </strong>{" "}
+                  {submittedNames.length > 1 ? "have" : "has"} been submitted
+                  for <strong>{verifiedFamily.familyName}</strong> and{" "}
+                  {submittedNames.length > 1 ? "are" : "is"} pending review by
+                  the Mahall administration.
                 </p>
               </div>
               <div className="flex flex-col sm:flex-row gap-2 pt-2 justify-center">
                 <Button
                   type="button"
                   onClick={() => {
+                    setSubmittedNames([]);
+                    setSpouseContext(null);
                     setFormKey((k) => k + 1);
                     setStep("FORM");
                   }}

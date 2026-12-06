@@ -62,6 +62,8 @@ export interface InitialMemberData {
   fullName: string;
   dateOfBirth: string | null;
   gender: "MALE" | "FEMALE" | "OTHER";
+  maritalStatus?: "SINGLE" | "MARRIED" | "WIDOWED" | "DIVORCED";
+  spouseOfId?: string | null;
   whatsappNumber: string | null;
   mobileNumber: string | null;
   bloodGroup: string | null;
@@ -114,6 +116,19 @@ interface MemberFormProps {
   submissionToken?: string;
   hideDraftButton?: boolean;
   hideCancelButton?: boolean;
+  newMemberBasePath?: string;
+  spouseContext?: {
+    spouseOfId: string;
+    spouseOfName: string;
+    defaultGender: "MALE" | "FEMALE";
+    defaultFamilyId?: string;
+  } | null;
+  onAddSpouseNext?: (member: {
+    id: string;
+    fullName: string;
+    gender: "MALE" | "FEMALE" | "OTHER";
+    familyId: string;
+  }) => void;
   onSuccess?: (data: { member?: { id: string; fullName: string } }) => void;
 }
 
@@ -149,9 +164,13 @@ export function MemberForm({
   submissionToken,
   hideDraftButton = false,
   hideCancelButton = false,
+  newMemberBasePath,
+  spouseContext = null,
+  onAddSpouseNext,
   onSuccess,
 }: MemberFormProps) {
   const router = useRouter();
+  const [addSpouseNext, setAddSpouseNext] = useState(false);
   const initialWa = splitPhoneParts(initialMember?.whatsappNumber);
   const [waCode, setWaCode] = useState(initialWa.code);
   const [waLocal, setWaLocal] = useState(initialWa.local);
@@ -192,12 +211,19 @@ export function MemberForm({
   const form = useForm<FormValues>({
     resolver: zodResolver(memberUpsertSchema),
     defaultValues: {
-      familyId: initialMember?.familyId ?? defaultFamilyId ?? "",
+      familyId:
+        initialMember?.familyId ??
+        spouseContext?.defaultFamilyId ??
+        defaultFamilyId ??
+        "",
       fullName: initialMember?.fullName ?? "",
       dateOfBirth: initialMember?.dateOfBirth
         ? initialMember.dateOfBirth.slice(0, 10)
         : "",
-      gender: initialMember?.gender ?? "MALE",
+      gender: initialMember?.gender ?? spouseContext?.defaultGender ?? "MALE",
+      maritalStatus:
+        initialMember?.maritalStatus ?? (spouseContext ? "MARRIED" : "SINGLE"),
+      spouseOfId: initialMember?.spouseOfId ?? spouseContext?.spouseOfId ?? null,
       whatsappNumber: initialMember?.whatsappNumber ?? "",
       mobileNumber: initialMember?.mobileNumber ?? "",
       bloodGroup: initialMember?.bloodGroup ?? "",
@@ -337,6 +363,8 @@ export function MemberForm({
   const selectedLanguages = form.watch("languages") ?? [];
   const skillSuggestions = form.watch("skillSuggestions") ?? [];
   const occupationType = form.watch("occupationType");
+  const genderValue = form.watch("gender");
+  const maritalStatusValue = form.watch("maritalStatus");
 
   const filteredSkills = useMemo(() => {
     const q = skillSearch.trim().toLowerCase();
@@ -471,6 +499,35 @@ export function MemberForm({
         return;
       }
 
+      if (
+        addSpouseNext &&
+        action !== "DRAFT" &&
+        !spouseContext &&
+        data.member
+      ) {
+        setSavingMode(null);
+        if (onAddSpouseNext) {
+          form.reset();
+          onAddSpouseNext(data.member);
+          return;
+        }
+        if (newMemberBasePath) {
+          const targetGender =
+            data.member.gender === "FEMALE" ? "MALE" : "FEMALE";
+          const qs = new URLSearchParams({
+            spouseOfId: data.member.id,
+            spouseOfName: data.member.fullName,
+            gender: targetGender,
+            ...(data.member.familyId
+              ? { familyId: data.member.familyId }
+              : {}),
+          });
+          router.push(`${newMemberBasePath}?${qs.toString()}`);
+          router.refresh();
+          return;
+        }
+      }
+
       if (onSuccess) {
         setSavingMode(null);
         form.reset();
@@ -500,6 +557,20 @@ export function MemberForm({
         <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
           <p className="font-semibold">Admin Revision Note:</p>
           <p className="mt-0.5">{initialMember.rejectionReason}</p>
+        </div>
+      )}
+
+      {spouseContext && (
+        <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 px-4 py-3 text-sm text-[#064E3B]">
+          <p className="font-semibold">
+            {spouseContext.defaultGender === "FEMALE"
+              ? `Adding Wife\u2019s Details for ${spouseContext.spouseOfName}`
+              : `Adding Husband\u2019s Details for ${spouseContext.spouseOfName}`}
+          </p>
+          <p className="text-xs text-slate-600 mt-0.5">
+            Fill in her/his personal, education/job, and skill details below and
+            submit.
+          </p>
         </div>
       )}
 
@@ -637,7 +708,7 @@ export function MemberForm({
           )}
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div>
             <label htmlFor="gender" className={fieldLabelClass}>
               Gender
@@ -650,6 +721,33 @@ export function MemberForm({
               <option value="MALE">Male</option>
               <option value="FEMALE">Female</option>
               <option value="OTHER">Other</option>
+            </Select>
+          </div>
+
+          <div>
+            <label htmlFor="maritalStatus" className={fieldLabelClass}>
+              Marital Status
+            </label>
+            <Select
+              id="maritalStatus"
+              className={fieldInputClass}
+              value={maritalStatusValue || "SINGLE"}
+              onChange={(e) => {
+                const next = e.target.value as
+                  | "SINGLE"
+                  | "MARRIED"
+                  | "WIDOWED"
+                  | "DIVORCED";
+                form.setValue("maritalStatus", next);
+                if (next !== "MARRIED") {
+                  setAddSpouseNext(false);
+                }
+              }}
+            >
+              <option value="SINGLE">Single</option>
+              <option value="MARRIED">Married</option>
+              <option value="WIDOWED">Widowed</option>
+              <option value="DIVORCED">Divorced</option>
             </Select>
           </div>
 
@@ -671,6 +769,40 @@ export function MemberForm({
             </Select>
           </div>
         </div>
+
+        {maritalStatusValue === "MARRIED" &&
+          !initialMember &&
+          !spouseContext && (
+            <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 px-4 py-3">
+              <label className="flex items-start gap-2.5 text-sm text-slate-800 cursor-pointer select-none">
+                <button
+                  type="button"
+                  role="checkbox"
+                  aria-checked={addSpouseNext}
+                  onClick={() => setAddSpouseNext(!addSpouseNext)}
+                  className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border transition-colors cursor-pointer ${
+                    addSpouseNext
+                      ? "border-[#064E3B] bg-[#064E3B] text-white"
+                      : "border-slate-300 bg-white"
+                  }`}
+                >
+                  {addSpouseNext && <Check className="h-3 w-3 stroke-[3]" />}
+                </button>
+                <span>
+                  <span className="font-medium text-[#064E3B]">
+                    {genderValue === "FEMALE"
+                      ? "Also fill husband's details next"
+                      : "Also fill wife's details next"}
+                  </span>
+                  <span className="block text-xs text-slate-600 mt-0.5">
+                    After submitting this member, you will go directly to{" "}
+                    {genderValue === "FEMALE" ? "the husband's" : "the wife's"}{" "}
+                    data form.
+                  </span>
+                </span>
+              </label>
+            </div>
+          )}
       </section>
 
       {/* 2. Education / Job Details */}

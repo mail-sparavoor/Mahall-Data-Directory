@@ -19,6 +19,13 @@ enum Gender {
   OTHER
 }
 
+enum MaritalStatus {
+  SINGLE
+  MARRIED
+  WIDOWED
+  DIVORCED
+}
+
 enum OccupationType {
   WORKING
   STUDYING
@@ -174,6 +181,10 @@ model Member {
   fullName             String
   dateOfBirth          DateTime?
   gender               Gender
+  maritalStatus        MaritalStatus      @default(SINGLE)
+  spouseOfId           String?
+  spouseOf             Member?            @relation("MemberSpouse", fields: [spouseOfId], references: [id], onDelete: SetNull)
+  spouses              Member[]           @relation("MemberSpouse")
   whatsappNumber       String?
   mobileNumber         String?
   bloodGroup           String?

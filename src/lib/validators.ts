@@ -125,6 +125,11 @@ export const memberUpsertSchema = z
     fullName: z.string().trim().min(2, "Full name is required").max(140),
     dateOfBirth: z.string().optional().nullable(),
     gender: z.enum(["MALE", "FEMALE", "OTHER"]),
+    maritalStatus: z
+      .enum(["SINGLE", "MARRIED", "WIDOWED", "DIVORCED"])
+      .optional()
+      .default("SINGLE"),
+    spouseOfId: z.string().optional().nullable(),
     whatsappNumber: z.string().trim().max(24).optional().nullable(),
     mobileNumber: z.string().trim().max(24).optional().nullable(),
     bloodGroup: z.string().trim().max(10).optional().nullable(),
