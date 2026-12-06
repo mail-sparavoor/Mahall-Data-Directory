@@ -1,3 +1,5 @@
+import jamiathulHindInstitutions from "./jamiathul-hind-institutions.json";
+
 export const INDIAN_EDUCATION_CATALOG: Array<{
   type: string;
   sortOrder: number;
@@ -146,6 +148,10 @@ export const INDIAN_EDUCATION_CATALOG: Array<{
     type: "Islamic Studies",
     sortOrder: 8,
     courses: [
+      "Mukhthasar",
+      "Muthawwal",
+      "Integrated Islamic Studies",
+      "Da'wa Course",
       "Hifz-ul-Quran",
       "Alim / Fazil",
       "Hudawi",
@@ -153,6 +159,8 @@ export const INDIAN_EDUCATION_CATALOG: Array<{
       "Afzal-ul-Ulama",
       "Dars Studies",
       "Qira'at / Tajweed",
+      "Sanad / Hadith Studies",
+      "Fiqh / Sharia Studies",
       "BA / MA Islamic Studies",
     ],
   },
@@ -341,20 +349,23 @@ const PROFESSIONAL_BODIES = [
   "AWS / Microsoft / Google Cloud Academy",
 ];
 
-const ISLAMIC_INSTITUTIONS = [
-  "Darul Huda Islamic University, Chemmad",
-  "Markazu Saqafathi Sunniyya, Karanthur",
-  "Jamia Nooriyya Arabiyya, Pattikkad",
-  "Coordination of Islamic Colleges (Wafy / Wafiyya)",
-  "Madeenathunnoor / Jamia Markaz",
-  "Sullamussalam Arabic College, Areacode",
-  "Rouzathul Uloom Arabic College, Farook",
-  "Anvarul Islam Arabic College, Kuniyil",
-  "University of Calicut (Arabic / Islamic Studies)",
-  "Aligarh Muslim University (AMU)",
-  "Jamia Millia Islamia, New Delhi",
-  "Local Mahall Madrasa / Dars",
-];
+const ISLAMIC_INSTITUTIONS = Array.from(
+  new Set([
+    ...jamiathulHindInstitutions,
+    "Darul Huda Islamic University, Chemmad",
+    "Markazu Saqafathi Sunniyya, Karanthur",
+    "Jamia Nooriyya Arabiyya, Pattikkad",
+    "Coordination of Islamic Colleges (Wafy / Wafiyya)",
+    "Madeenathunnoor / Jamia Markaz",
+    "Sullamussalam Arabic College, Areacode",
+    "Rouzathul Uloom Arabic College, Farook",
+    "Anvarul Islam Arabic College, Kuniyil",
+    "University of Calicut (Arabic / Islamic Studies)",
+    "Aligarh Muslim University (AMU)",
+    "Jamia Millia Islamia, New Delhi",
+    "Local Mahall Madrasa / Dars",
+  ])
+);
 
 // Specialisation Pools
 const ENGINEERING_SPECIALISATIONS = [
@@ -647,7 +658,12 @@ export function getEducationMetaForCourse(
     c.includes("Afzal") ||
     c.includes("Dars") ||
     c.includes("Qira") ||
-    c.includes("Islamic")
+    c.includes("Islamic") ||
+    c.includes("Mukhthasar") ||
+    c.includes("Muthawwal") ||
+    c.includes("Da'wa") ||
+    c.includes("Sanad") ||
+    c.includes("Fiqh")
   ) {
     return {
       needsSpecialisation: !hideSpec,
