@@ -118,10 +118,23 @@ export const memberLanguageInputSchema = z.object({
   proficiency: z.string().trim().max(40).optional().nullable(),
 });
 
+const isEnglishOnly = (val?: string | null) =>
+  !val || /^[\x20-\x7E\r\n\t]*$/.test(val);
+
+const isTenDigitPhone = (val?: string | null) => {
+  if (!val || !val.trim()) return true;
+  return /^(\+\d{1,4}\s*)?\d{10}$/.test(val.trim());
+};
+
 export const memberUpsertSchema = z
   .object({
     familyId: z.string().optional(), // Only honored for ADMIN; FAMILY_HEAD uses session.familyId
-    fullName: z.string().trim().min(2, "Full name is required").max(140),
+    fullName: z
+      .string()
+      .trim()
+      .min(2, "Full name is required")
+      .max(140)
+      .refine(isEnglishOnly, "Please enter in English only."),
     dateOfBirth: z.string().optional().nullable(),
     gender: z.enum(["MALE", "FEMALE", "OTHER"]),
     maritalStatus: z
@@ -129,8 +142,20 @@ export const memberUpsertSchema = z
       .optional()
       .default("SINGLE"),
     spouseOfId: z.string().optional().nullable(),
-    whatsappNumber: z.string().trim().max(24).optional().nullable(),
-    mobileNumber: z.string().trim().max(24).optional().nullable(),
+    whatsappNumber: z
+      .string()
+      .trim()
+      .max(24)
+      .optional()
+      .nullable()
+      .refine(isTenDigitPhone, "WhatsApp number must be exactly 10 digits."),
+    mobileNumber: z
+      .string()
+      .trim()
+      .max(24)
+      .optional()
+      .nullable()
+      .refine(isTenDigitPhone, "Mobile number must be exactly 10 digits."),
     bloodGroup: z.string().trim().max(10).optional().nullable(),
     occupationType: z.enum(["WORKING", "STUDYING", "BOTH", "NEITHER"], {
       error: "Please select an occupation",

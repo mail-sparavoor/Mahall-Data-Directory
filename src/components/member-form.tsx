@@ -571,6 +571,20 @@ export function MemberForm({
 
   return (
     <form
+      onInput={(e) => {
+        const target = e.target;
+        if (
+          (target instanceof HTMLInputElement ||
+            target instanceof HTMLTextAreaElement) &&
+          target.type !== "date" &&
+          target.type !== "number"
+        ) {
+          const cleaned = target.value.replace(/[^\x20-\x7E\r\n\t]/g, "");
+          if (cleaned !== target.value) {
+            target.value = cleaned;
+          }
+        }
+      }}
       onSubmit={(e) => {
         e.preventDefault();
         submitWithAction(role === "ADMIN" ? "APPROVE" : "SUBMIT");
@@ -725,15 +739,23 @@ export function MemberForm({
             <input
               id="whatsappLocal"
               type="tel"
+              inputMode="numeric"
+              maxLength={10}
               value={waLocal}
               onChange={(e) => {
-                setWaLocal(e.target.value);
-                syncWhatsapp(waCode, e.target.value, sameAsWhatsapp);
+                const digits = e.target.value.replace(/\D/g, "").slice(0, 10);
+                setWaLocal(digits);
+                syncWhatsapp(waCode, digits, sameAsWhatsapp);
               }}
-              placeholder="Enter WhatsApp number"
+              placeholder="10-digit WhatsApp number"
               className="flex-1 px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none"
             />
           </div>
+          {errors.whatsappNumber && (
+            <p className="text-xs text-red-600">
+              {errors.whatsappNumber.message}
+            </p>
+          )}
 
           <label className="inline-flex items-center gap-2.5 text-sm text-slate-600 cursor-pointer select-none">
             <button
@@ -764,10 +786,23 @@ export function MemberForm({
               <Input
                 id="mobileNumber"
                 type="tel"
+                inputMode="numeric"
+                maxLength={10}
                 className={fieldInputClass}
-                placeholder="Enter mobile number"
-                {...form.register("mobileNumber")}
+                placeholder="10-digit mobile number"
+                value={form.watch("mobileNumber") || ""}
+                onChange={(e) => {
+                  const digits = e.target.value.replace(/\D/g, "").slice(0, 10);
+                  form.setValue("mobileNumber", digits, {
+                    shouldValidate: true,
+                  });
+                }}
               />
+              {errors.mobileNumber && (
+                <p className="mt-1 text-xs text-red-600">
+                  {errors.mobileNumber.message}
+                </p>
+              )}
             </div>
           )}
         </div>
