@@ -243,6 +243,7 @@ export function PublicSubmitClient({
               spouseContext={spouseContext}
               hideDraftButton
               hideCancelButton
+              multiStep
               onAddSpouseNext={(member) => {
                 setSubmittedNames((prev) => [...prev, member.fullName]);
                 setSpouseContext({

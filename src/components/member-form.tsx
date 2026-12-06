@@ -117,6 +117,7 @@ interface MemberFormProps {
   submissionToken?: string;
   hideDraftButton?: boolean;
   hideCancelButton?: boolean;
+  multiStep?: boolean;
   newMemberBasePath?: string;
   spouseContext?: {
     spouseOfId: string;
@@ -165,6 +166,7 @@ export function MemberForm({
   submissionToken,
   hideDraftButton = false,
   hideCancelButton = false,
+  multiStep = false,
   newMemberBasePath,
   spouseContext = null,
   onAddSpouseNext,
@@ -193,6 +195,7 @@ export function MemberForm({
   const [customSkillCategory, setCustomSkillCategory] = useState("");
   const [serverError, setServerError] = useState<string | null>(null);
   const [savingMode, setSavingMode] = useState<"DRAFT" | "SUBMIT" | null>(null);
+  const [step, setStep] = useState<1 | 2 | 3>(1);
   const [, setKeralaSchoolsReady] = useState(false);
 
   useEffect(() => {
@@ -595,8 +598,48 @@ export function MemberForm({
         </div>
       )}
 
+      {multiStep && (
+        <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3">
+          <div className="grid grid-cols-3 gap-2">
+            {[
+              { num: 1, label: "Personal Details" },
+              { num: 2, label: "Education / Job" },
+              { num: 3, label: "Languages & Skills" },
+            ].map((item) => {
+              const isActive = step === item.num;
+              const isDone = step > item.num;
+              return (
+                <div
+                  key={item.num}
+                  className={`flex items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium transition-colors ${
+                    isActive
+                      ? "bg-[#064E3B] text-white shadow-xs"
+                      : isDone
+                        ? "bg-emerald-100 text-[#064E3B]"
+                        : "bg-white text-slate-500 border border-slate-200"
+                  }`}
+                >
+                  <span
+                    className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold ${
+                      isActive
+                        ? "bg-white text-[#064E3B]"
+                        : isDone
+                          ? "bg-[#064E3B] text-white"
+                          : "bg-slate-100 text-slate-600"
+                    }`}
+                  >
+                    {isDone ? "✓" : item.num}
+                  </span>
+                  <span className="truncate">{item.label}</span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
       {/* 1. Personal Details */}
-      <section className="space-y-4">
+      <section className={multiStep && step !== 1 ? "hidden" : "space-y-4"}>
         {role === "ADMIN" ? (
           <div>
             <label htmlFor="familyId" className={fieldLabelClass}>
@@ -827,7 +870,7 @@ export function MemberForm({
       </section>
 
       {/* 2. Education / Job Details */}
-      <section className="space-y-4">
+      <section className={multiStep && step !== 2 ? "hidden" : "space-y-4"}>
         <h2 className="text-base font-semibold text-slate-900">
           Education/Job Details
         </h2>
@@ -1369,7 +1412,7 @@ export function MemberForm({
       </section>
 
       {/* 3. Languages & Skills (Dropdown multi-select style) */}
-      <section className="space-y-4">
+      <section className={multiStep && step !== 3 ? "hidden" : "space-y-4"}>
         <h2 className="text-base font-semibold text-slate-900">
           Languages &amp; Skills
         </h2>
@@ -1677,7 +1720,13 @@ export function MemberForm({
       </section>
 
       {/* 4. Consent & Actions */}
-      <section className="pt-4 border-t border-slate-100 space-y-4">
+      <section
+        className={
+          multiStep && step !== 3
+            ? "hidden"
+            : "pt-4 border-t border-slate-100 space-y-4"
+        }
+      >
         <label className="flex items-start gap-2.5 cursor-pointer">
           <input
             type="checkbox"
@@ -1700,6 +1749,16 @@ export function MemberForm({
         )}
 
         <div className="flex flex-wrap items-center justify-end gap-3 pt-2">
+          {multiStep && (
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setStep(2)}
+              disabled={savingMode !== null}
+            >
+              ← Back
+            </Button>
+          )}
           {!hideCancelButton && (
             <Button
               type="button"
@@ -1731,6 +1790,47 @@ export function MemberForm({
           </Button>
         </div>
       </section>
+
+      {multiStep && step === 1 && (
+        <div className="flex justify-end pt-2 border-t border-slate-100">
+          <Button
+            type="button"
+            onClick={async () => {
+              const ok = await form.trigger([
+                "fullName",
+                "dateOfBirth",
+                "gender",
+                "whatsappNumber",
+                "mobileNumber",
+              ]);
+              if (ok) setStep(2);
+            }}
+          >
+            Next: Education / Job →
+          </Button>
+        </div>
+      )}
+
+      {multiStep && step === 2 && (
+        <div className="flex items-center justify-between pt-2 border-t border-slate-100">
+          <Button type="button" variant="outline" onClick={() => setStep(1)}>
+            ← Back
+          </Button>
+          <Button
+            type="button"
+            onClick={async () => {
+              const ok = await form.trigger([
+                "occupationType",
+                "occupations",
+                "educations",
+              ]);
+              if (ok) setStep(3);
+            }}
+          >
+            Next: Languages &amp; Skills →
+          </Button>
+        </div>
+      )}
     </form>
   );
 }
