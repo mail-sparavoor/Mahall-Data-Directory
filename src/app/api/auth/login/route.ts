@@ -128,8 +128,21 @@ export async function POST(request: NextRequest) {
     });
   } catch (err) {
     console.error("Login error:", err);
+    const msg = err instanceof Error ? err.message : "";
+    const isDbError =
+      msg.includes("Can't reach database") ||
+      msg.includes("Environment variable not found: DATABASE_URL") ||
+      msg.includes("P1001") ||
+      msg.includes("P1000") ||
+      msg.includes("P1012") ||
+      msg.includes("PrismaClientInitializationError");
+
     return NextResponse.json(
-      { error: "Unable to sign in right now." },
+      {
+        error: isDbError
+          ? "Database connection failed. On Vercel, configure DATABASE_URL using Supabase Pooler (IPv4) URL."
+          : "Unable to sign in right now.",
+      },
       { status: 500 }
     );
   }
