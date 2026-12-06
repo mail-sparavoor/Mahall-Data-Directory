@@ -1,0 +1,313 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  ADMIN
+  FAMILY_HEAD
+}
+
+enum Gender {
+  MALE
+  FEMALE
+  OTHER
+}
+
+enum OccupationType {
+  WORKING
+  STUDYING
+  BOTH
+  NEITHER
+}
+
+enum QualificationStatus {
+  COMPLETED
+  PURSUING
+  DISCONTINUED
+}
+
+enum MemberStatus {
+  DRAFT
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum SuggestionStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model AdminUser {
+  id           String        @id @default(cuid())
+  name         String
+  email        String        @unique
+  passwordHash String
+  isActive     Boolean       @default(true)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  activityLogs ActivityLog[]
+}
+
+model Family {
+  id                     String        @id @default(cuid())
+  familyCode             String        @unique
+  familyName             String
+  headName               String
+  wardOrArea             String?
+  address                String?
+  primaryPhone           String?
+  primaryPhoneNormalized String?       @unique
+  passcodeHash           String
+  isActive               Boolean       @default(true)
+  consentGiven           Boolean       @default(false)
+  consentAt              DateTime?
+  createdAt              DateTime      @default(now())
+  updatedAt              DateTime      @updatedAt
+  members                Member[]
+  activityLogs           ActivityLog[]
+
+  @@index([familyName])
+  @@index([isActive])
+}
+
+model JobCategory {
+  id          String             @id @default(cuid())
+  name        String             @unique
+  description String?
+  isActive    Boolean            @default(true)
+  createdAt   DateTime           @default(now())
+  professions Profession[]
+  occupations MemberOccupation[]
+}
+
+model Profession {
+  id            String             @id @default(cuid())
+  name          String             @unique
+  jobCategoryId String?
+  jobCategory   JobCategory?       @relation(fields: [jobCategoryId], references: [id], onDelete: SetNull)
+  isActive      Boolean            @default(true)
+  createdAt     DateTime           @default(now())
+  occupations   MemberOccupation[]
+
+  @@index([jobCategoryId])
+}
+
+model EducationType {
+  id         String            @id @default(cuid())
+  name       String            @unique
+  sortOrder  Int               @default(0)
+  isActive   Boolean           @default(true)
+  createdAt  DateTime          @default(now())
+  courses    Course[]
+  educations MemberEducation[]
+}
+
+model Course {
+  id              String            @id @default(cuid())
+  name            String
+  educationTypeId String?
+  educationType   EducationType?    @relation(fields: [educationTypeId], references: [id], onDelete: SetNull)
+  isActive        Boolean           @default(true)
+  createdAt       DateTime          @default(now())
+  educations      MemberEducation[]
+
+  @@unique([name, educationTypeId])
+  @@index([name])
+}
+
+model SkillCategory {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  skills    Skill[]
+}
+
+model Skill {
+  id              String        @id @default(cuid())
+  name            String
+  skillCategoryId String
+  skillCategory   SkillCategory @relation(fields: [skillCategoryId], references: [id], onDelete: Cascade)
+  isApproved      Boolean       @default(true)
+  isActive        Boolean       @default(true)
+  createdAt       DateTime      @default(now())
+  memberSkills    MemberSkill[]
+
+  @@unique([name, skillCategoryId])
+  @@index([name])
+  @@index([skillCategoryId])
+}
+
+model SkillSuggestion {
+  id                  String           @id @default(cuid())
+  name                String
+  suggestedCategory   String?
+  suggestedByFamilyId String?
+  memberId            String?
+  status              SuggestionStatus @default(PENDING)
+  reviewedAt          DateTime?
+  createdAt           DateTime         @default(now())
+
+  @@index([status])
+}
+
+model Language {
+  id              String           @id @default(cuid())
+  name            String           @unique
+  isActive        Boolean          @default(true)
+  createdAt       DateTime         @default(now())
+  memberLanguages MemberLanguage[]
+}
+
+model Member {
+  id                   String             @id @default(cuid())
+  familyId             String
+  family               Family             @relation(fields: [familyId], references: [id], onDelete: Cascade)
+  fullName             String
+  dateOfBirth          DateTime?
+  gender               Gender
+  whatsappNumber       String?
+  mobileNumber         String?
+  bloodGroup           String?
+  occupationType       OccupationType     @default(NEITHER)
+  primaryProfession    String?
+  primaryJobCategory   String?
+  primaryOrganization  String?
+  primaryJobLocation   String?
+  isOutsideKerala      Boolean            @default(false)
+  totalExperienceYears Float?
+  status               MemberStatus       @default(DRAFT)
+  rejectionReason      String?
+  consentGiven         Boolean            @default(false)
+  consentAt            DateTime?
+  submittedAt          DateTime?
+  reviewedAt           DateTime?
+  createdAt            DateTime           @default(now())
+  updatedAt            DateTime           @updatedAt
+  educations           MemberEducation[]
+  occupations          MemberOccupation[]
+  skills               MemberSkill[]
+  languages            MemberLanguage[]
+
+  @@index([familyId])
+  @@index([status])
+  @@index([occupationType])
+  @@index([fullName])
+  @@index([primaryProfession])
+  @@index([primaryJobCategory])
+  @@index([primaryJobLocation])
+  @@index([bloodGroup])
+  @@index([isOutsideKerala])
+}
+
+model MemberOccupation {
+  id              String       @id @default(cuid())
+  memberId        String
+  member          Member       @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  professionId    String?
+  profession      Profession?  @relation(fields: [professionId], references: [id], onDelete: SetNull)
+  professionName  String
+  jobCategoryId   String?
+  jobCategory     JobCategory? @relation(fields: [jobCategoryId], references: [id], onDelete: SetNull)
+  jobCategoryName String?
+  organization    String?
+  jobLocation     String?
+  experienceYears Float?
+  isCurrent       Boolean      @default(true)
+  createdAt       DateTime     @default(now())
+
+  @@index([memberId])
+  @@index([professionName])
+  @@index([jobCategoryName])
+  @@index([jobLocation])
+}
+
+model MemberEducation {
+  id                  String              @id @default(cuid())
+  memberId            String
+  member              Member              @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  educationTypeId     String?
+  educationType       EducationType?      @relation(fields: [educationTypeId], references: [id], onDelete: SetNull)
+  educationTypeName   String
+  courseId            String?
+  course              Course?             @relation(fields: [courseId], references: [id], onDelete: SetNull)
+  courseName          String
+  specialisation      String?
+  institutionName     String?
+  qualificationStatus QualificationStatus @default(COMPLETED)
+  completionYear      Int?
+  createdAt           DateTime            @default(now())
+
+  @@index([memberId])
+  @@index([educationTypeName])
+  @@index([courseName])
+  @@index([specialisation])
+  @@index([institutionName])
+}
+
+model MemberSkill {
+  id                String   @id @default(cuid())
+  memberId          String
+  member            Member   @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  skillId           String
+  skill             Skill    @relation(fields: [skillId], references: [id], onDelete: Cascade)
+  expertiseLevel    String?
+  yearsOfExperience Float?
+  createdAt         DateTime @default(now())
+
+  @@unique([memberId, skillId])
+  @@index([skillId])
+}
+
+model MemberLanguage {
+  id          String   @id @default(cuid())
+  memberId    String
+  member      Member   @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  languageId  String
+  language    Language @relation(fields: [languageId], references: [id], onDelete: Cascade)
+  proficiency String?
+  createdAt   DateTime @default(now())
+
+  @@unique([memberId, languageId])
+  @@index([languageId])
+}
+
+model DirectorySettings {
+  id                        String   @id @default("default")
+  mahallName                String   @default("Mahall Human Resource Directory")
+  showMobileToAdminOnly     Boolean  @default(true)
+  allowWhatsappContact      Boolean  @default(true)
+  allowPhoneContact         Boolean  @default(true)
+  includePendingInDirectory Boolean  @default(false)
+  requireMemberConsent      Boolean  @default(true)
+  visibleFieldsJson         Json?
+  updatedAt                 DateTime @updatedAt
+}
+
+model ActivityLog {
+  id          String     @id @default(cuid())
+  actorRole   UserRole
+  actorId     String
+  actorLabel  String
+  action      String
+  entityType  String
+  entityId    String?
+  familyId    String?
+  family      Family?    @relation(fields: [familyId], references: [id], onDelete: SetNull)
+  adminUserId String?
+  adminUser   AdminUser? @relation(fields: [adminUserId], references: [id], onDelete: SetNull)
+  details     Json?
+  createdAt   DateTime   @default(now())
+
+  @@index([createdAt])
+  @@index([entityType])
+  @@index([entityId])
+  @@index([familyId])
+}

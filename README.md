@@ -1,36 +1,42 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Mahall Human Resource Directory
 
-## Getting Started
+A practical, role-based **Mahall Human Resource Directory** built with Next.js App Router, TypeScript, Tailwind CSS, Prisma ORM, and PostgreSQL.
 
-First, run the development server:
+## Features
+
+- **Family Portal** (`/family`): Secure login via Family Access Code + Passcode, Family Dashboard, Family Members management, multi-record Education/Profession/Skill/Language forms, Draft saving, Custom Skill suggestions, and Member Consent tracking.
+- **Admin Portal** (`/admin`):
+  - **Admin Dashboard**: Clickable HR analytics (Recharts & summary metrics) drilling straight into filtered member lists.
+  - **Family Management**: Create families, generate/reset access codes, view completion status, and import records from CSV/Excel.
+  - **Member Directory**: Search-first centralized directory with combined multi-facet filters (Profession, Job Category, Education Type, Course, Specialisation, Skill, Language, Location, Outside Kerala, Blood Group, Occupation Status), Cards/Table view, pagination, WhatsApp/Call actions, and approval controls.
+  - **Member Profile**: Detailed view, edit, moderation history, and activity logs.
+  - **Master Data Management**: Manage Job Categories, Professions, Education Types, Courses, Skill Categories, Skills, Custom Skill Suggestions, and Languages.
+  - **Reports & Export**: Export filtered Member Directory and Family Completion reports to `.xlsx` and `.csv`.
+  - **Settings**: Control contact actions, field visibility, consent rules, and review activity logs.
+
+## Running Locally
+
+1. Start the local PostgreSQL database (or point `DATABASE_URL` in `.env` to an existing PostgreSQL instance):
+
+```bash
+npm run db:start
+```
+
+2. Push the Prisma schema and seed initial master data & sample families (in a second terminal):
+
+```bash
+npm run db:push
+npm run db:seed
+```
+
+3. Start the Next.js development server:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Default Credentials
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **Admin Login**: `admin@mahall.org` / `Admin@1234`
+- **Family Login**: Primary Mobile Number `9847011223` (or `9447122334`, `9895033445`, `9744055667`, `9946077889`) / `123456`
+- **Public Member Submission Form**: `/submit` (Verify family via Primary Mobile Number first, then submit member data)

@@ -1,0 +1,162 @@
+import { NextRequest, NextResponse } from "next/server";
+import { prisma } from "@/lib/prisma";
+import { getVerifiedSession, hashSecret } from "@/lib/auth";
+import { updateFamilySchema } from "@/lib/validators";
+import { logActivity } from "@/lib/activity";
+import { normalizePhoneKey } from "@/lib/utils";
+
+export async function GET(
+  _request: NextRequest,
+  context: { params: Promise<{ id: string }> }
+) {
+  const session = await getVerifiedSession();
+  if (!session) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const { id } = await context.params;
+  if (session.role === "FAMILY_HEAD" && session.familyId !== id) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
+
+  const family = await prisma.family.findUnique({
+    where: { id },
+    select: {
+      id: true,
+      familyCode: true,
+      familyName: true,
+      headName: true,
+      wardOrArea: true,
+      address: true,
+      primaryPhone: true,
+      isActive: true,
+      consentGiven: true,
+      consentAt: true,
+      createdAt: true,
+      updatedAt: true,
+      members: {
+        orderBy: { createdAt: "asc" },
+        include: {
+          educations: true,
+          occupations: true,
+          skills: { include: { skill: { include: { skillCategory: true } } } },
+          languages: { include: { language: true } },
+        },
+      },
+    },
+  });
+
+  if (!family) {
+    return NextResponse.json({ error: "Family not found" }, { status: 404 });
+  }
+
+  return NextResponse.json({ family });
+}
+
+export async function PATCH(
+  request: NextRequest,
+  context: { params: Promise<{ id: string }> }
+) {
+  const session = await getVerifiedSession();
+  if (!session) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const { id } = await context.params;
+  if (session.role === "FAMILY_HEAD" && session.familyId !== id) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
+
+  try {
+    const body = await request.json();
+    const parsed = updateFamilySchema.safeParse(body);
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: parsed.error.issues[0]?.message || "Invalid input" },
+        { status: 400 }
+      );
+    }
+
+    const data = parsed.data;
+    const updateData: Record<string, unknown> = {};
+
+    if (data.familyName !== undefined) updateData.familyName = data.familyName;
+    if (data.headName !== undefined) updateData.headName = data.headName;
+    if (data.wardOrArea !== undefined) updateData.wardOrArea = data.wardOrArea;
+    if (data.address !== undefined) updateData.address = data.address;
+    if (data.primaryPhone !== undefined) {
+      updateData.primaryPhone = data.primaryPhone;
+      const norm = normalizePhoneKey(data.primaryPhone);
+      if (norm) {
+        const conflict = await prisma.family.findFirst({
+          where: { primaryPhoneNormalized: norm, id: { not: id } },
+          select: { id: true },
+        });
+        if (conflict) {
+          return NextResponse.json(
+            { error: "Another family already uses this primary mobile number." },
+            { status: 409 }
+          );
+        }
+        updateData.primaryPhoneNormalized = norm;
+      } else {
+        updateData.primaryPhoneNormalized = null;
+      }
+    }
+    if (data.consentGiven !== undefined) {
+      updateData.consentGiven = data.consentGiven;
+      updateData.consentAt = data.consentGiven ? new Date() : null;
+    }
+
+    // Only Admin can toggle active status or reset passcode
+    if (session.role === "ADMIN") {
+      if (data.isActive !== undefined) updateData.isActive = data.isActive;
+      if (data.newPasscode) {
+        updateData.passcodeHash = await hashSecret(data.newPasscode);
+      }
+    }
+
+    const updated = await prisma.family.update({
+      where: { id },
+      data: updateData,
+      select: {
+        id: true,
+        familyCode: true,
+        familyName: true,
+        headName: true,
+        wardOrArea: true,
+        address: true,
+        primaryPhone: true,
+        isActive: true,
+        consentGiven: true,
+        updatedAt: true,
+      },
+    });
+
+    await logActivity({
+      actorRole: session.role,
+      actorId: session.role === "ADMIN" ? session.userId : session.familyId,
+      actorLabel:
+        session.role === "ADMIN"
+          ? session.name
+          : `${session.headName} (${session.familyCode})`,
+      adminUserId: session.role === "ADMIN" ? session.userId : null,
+      familyId: updated.id,
+      action: "UPDATE_FAMILY",
+      entityType: "FAMILY",
+      entityId: updated.id,
+      details: {
+        familyCode: updated.familyCode,
+        passcodeReset: Boolean(data.newPasscode && session.role === "ADMIN"),
+      },
+    });
+
+    return NextResponse.json({ family: updated });
+  } catch (err) {
+    console.error("Update family error:", err);
+    return NextResponse.json(
+      { error: "Failed to update family." },
+      { status: 500 }
+    );
+  }
+}
