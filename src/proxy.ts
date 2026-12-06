@@ -6,7 +6,7 @@ export async function proxy(request: NextRequest) {
   const token = request.cookies.get(SESSION_COOKIE_NAME)?.value;
   const session = await verifySessionToken(token);
 
-  if (pathname === "/admin/login") {
+  if (pathname === "/admin-login") {
     if (session?.role === "ADMIN") {
       return NextResponse.redirect(new URL("/admin", request.url));
     }
@@ -15,7 +15,7 @@ export async function proxy(request: NextRequest) {
 
   if (pathname.startsWith("/admin")) {
     if (!session || session.role !== "ADMIN") {
-      const url = new URL("/admin/login", request.url);
+      const url = new URL("/admin-login", request.url);
       url.searchParams.set("redirect", pathname);
       return NextResponse.redirect(url);
     }
