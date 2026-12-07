@@ -48,116 +48,116 @@ export const getAdminAnalytics = unstable_cache(
       prisma.$queryRaw<Array<{ bucket: string; count: bigint }>>`
         SELECT
           CASE
-            WHEN "totalExperienceYears" < 2 THEN '0-2'
-            WHEN "totalExperienceYears" < 5 THEN '2-5'
-            WHEN "totalExperienceYears" < 10 THEN '5-10'
+            WHEN \`totalExperienceYears\` < 2 THEN '0-2'
+            WHEN \`totalExperienceYears\` < 5 THEN '2-5'
+            WHEN \`totalExperienceYears\` < 10 THEN '5-10'
             ELSE '10+'
           END AS bucket,
-          COUNT(*)::bigint AS count
-        FROM "Member"
-        WHERE "status" IN ('APPROVED', 'PENDING')
-          AND "totalExperienceYears" IS NOT NULL
+          COUNT(*) AS count
+        FROM \`Member\`
+        WHERE \`status\` IN ('APPROVED', 'PENDING')
+          AND \`totalExperienceYears\` IS NOT NULL
         GROUP BY 1
       `,
       prisma.$queryRaw<CountRow[]>`
-        SELECT TRIM(mo."professionName") AS name, COUNT(DISTINCT mo."memberId")::bigint AS count
-        FROM "MemberOccupation" mo
-        INNER JOIN "Member" m ON m."id" = mo."memberId"
-        WHERE m."status" IN ('APPROVED', 'PENDING')
-          AND TRIM(COALESCE(mo."professionName", '')) <> ''
-        GROUP BY 1
-        ORDER BY count DESC, name ASC
-        LIMIT 8
-      `,
-      prisma.$queryRaw<CountRow[]>`
-        SELECT TRIM(mo."jobCategoryName") AS name, COUNT(DISTINCT mo."memberId")::bigint AS count
-        FROM "MemberOccupation" mo
-        INNER JOIN "Member" m ON m."id" = mo."memberId"
-        WHERE m."status" IN ('APPROVED', 'PENDING')
-          AND TRIM(COALESCE(mo."jobCategoryName", '')) <> ''
+        SELECT TRIM(mo.\`professionName\`) AS name, COUNT(DISTINCT mo.\`memberId\`) AS count
+        FROM \`MemberOccupation\` mo
+        INNER JOIN \`Member\` m ON m.\`id\` = mo.\`memberId\`
+        WHERE m.\`status\` IN ('APPROVED', 'PENDING')
+          AND TRIM(COALESCE(mo.\`professionName\`, '')) <> ''
         GROUP BY 1
         ORDER BY count DESC, name ASC
         LIMIT 8
       `,
       prisma.$queryRaw<CountRow[]>`
-        SELECT TRIM(mo."jobLocation") AS name, COUNT(DISTINCT mo."memberId")::bigint AS count
-        FROM "MemberOccupation" mo
-        INNER JOIN "Member" m ON m."id" = mo."memberId"
-        WHERE m."status" IN ('APPROVED', 'PENDING')
-          AND TRIM(COALESCE(mo."jobLocation", '')) <> ''
+        SELECT TRIM(mo.\`jobCategoryName\`) AS name, COUNT(DISTINCT mo.\`memberId\`) AS count
+        FROM \`MemberOccupation\` mo
+        INNER JOIN \`Member\` m ON m.\`id\` = mo.\`memberId\`
+        WHERE m.\`status\` IN ('APPROVED', 'PENDING')
+          AND TRIM(COALESCE(mo.\`jobCategoryName\`, '')) <> ''
         GROUP BY 1
         ORDER BY count DESC, name ASC
         LIMIT 8
       `,
       prisma.$queryRaw<CountRow[]>`
-        SELECT TRIM(me."educationTypeName") AS name, COUNT(DISTINCT me."memberId")::bigint AS count
-        FROM "MemberEducation" me
-        INNER JOIN "Member" m ON m."id" = me."memberId"
-        WHERE m."status" IN ('APPROVED', 'PENDING')
-          AND TRIM(COALESCE(me."educationTypeName", '')) <> ''
+        SELECT TRIM(mo.\`jobLocation\`) AS name, COUNT(DISTINCT mo.\`memberId\`) AS count
+        FROM \`MemberOccupation\` mo
+        INNER JOIN \`Member\` m ON m.\`id\` = mo.\`memberId\`
+        WHERE m.\`status\` IN ('APPROVED', 'PENDING')
+          AND TRIM(COALESCE(mo.\`jobLocation\`, '')) <> ''
         GROUP BY 1
         ORDER BY count DESC, name ASC
         LIMIT 8
       `,
       prisma.$queryRaw<CountRow[]>`
-        SELECT TRIM(me."courseName") AS name, COUNT(DISTINCT me."memberId")::bigint AS count
-        FROM "MemberEducation" me
-        INNER JOIN "Member" m ON m."id" = me."memberId"
-        WHERE m."status" IN ('APPROVED', 'PENDING')
-          AND TRIM(COALESCE(me."courseName", '')) <> ''
+        SELECT TRIM(me.\`educationTypeName\`) AS name, COUNT(DISTINCT me.\`memberId\`) AS count
+        FROM \`MemberEducation\` me
+        INNER JOIN \`Member\` m ON m.\`id\` = me.\`memberId\`
+        WHERE m.\`status\` IN ('APPROVED', 'PENDING')
+          AND TRIM(COALESCE(me.\`educationTypeName\`, '')) <> ''
         GROUP BY 1
         ORDER BY count DESC, name ASC
         LIMIT 8
       `,
       prisma.$queryRaw<CountRow[]>`
-        SELECT TRIM(me."specialisation") AS name, COUNT(DISTINCT me."memberId")::bigint AS count
-        FROM "MemberEducation" me
-        INNER JOIN "Member" m ON m."id" = me."memberId"
-        WHERE m."status" IN ('APPROVED', 'PENDING')
-          AND TRIM(COALESCE(me."specialisation", '')) <> ''
+        SELECT TRIM(me.\`courseName\`) AS name, COUNT(DISTINCT me.\`memberId\`) AS count
+        FROM \`MemberEducation\` me
+        INNER JOIN \`Member\` m ON m.\`id\` = me.\`memberId\`
+        WHERE m.\`status\` IN ('APPROVED', 'PENDING')
+          AND TRIM(COALESCE(me.\`courseName\`, '')) <> ''
         GROUP BY 1
         ORDER BY count DESC, name ASC
         LIMIT 8
       `,
       prisma.$queryRaw<CountRow[]>`
-        SELECT TRIM(me."institutionName") AS name, COUNT(DISTINCT me."memberId")::bigint AS count
-        FROM "MemberEducation" me
-        INNER JOIN "Member" m ON m."id" = me."memberId"
-        WHERE m."status" IN ('APPROVED', 'PENDING')
-          AND TRIM(COALESCE(me."institutionName", '')) <> ''
+        SELECT TRIM(me.\`specialisation\`) AS name, COUNT(DISTINCT me.\`memberId\`) AS count
+        FROM \`MemberEducation\` me
+        INNER JOIN \`Member\` m ON m.\`id\` = me.\`memberId\`
+        WHERE m.\`status\` IN ('APPROVED', 'PENDING')
+          AND TRIM(COALESCE(me.\`specialisation\`, '')) <> ''
         GROUP BY 1
         ORDER BY count DESC, name ASC
         LIMIT 8
       `,
       prisma.$queryRaw<CountRow[]>`
-        SELECT s."name" AS name, COUNT(DISTINCT ms."memberId")::bigint AS count
-        FROM "MemberSkill" ms
-        INNER JOIN "Member" m ON m."id" = ms."memberId"
-        INNER JOIN "Skill" s ON s."id" = ms."skillId"
-        WHERE m."status" IN ('APPROVED', 'PENDING')
-        GROUP BY s."name"
+        SELECT TRIM(me.\`institutionName\`) AS name, COUNT(DISTINCT me.\`memberId\`) AS count
+        FROM \`MemberEducation\` me
+        INNER JOIN \`Member\` m ON m.\`id\` = me.\`memberId\`
+        WHERE m.\`status\` IN ('APPROVED', 'PENDING')
+          AND TRIM(COALESCE(me.\`institutionName\`, '')) <> ''
+        GROUP BY 1
+        ORDER BY count DESC, name ASC
+        LIMIT 8
+      `,
+      prisma.$queryRaw<CountRow[]>`
+        SELECT s.\`name\` AS name, COUNT(DISTINCT ms.\`memberId\`) AS count
+        FROM \`MemberSkill\` ms
+        INNER JOIN \`Member\` m ON m.\`id\` = ms.\`memberId\`
+        INNER JOIN \`Skill\` s ON s.\`id\` = ms.\`skillId\`
+        WHERE m.\`status\` IN ('APPROVED', 'PENDING')
+        GROUP BY s.\`name\`
         ORDER BY count DESC, name ASC
         LIMIT 10
       `,
       prisma.$queryRaw<CountRow[]>`
-        SELECT sc."name" AS name, COUNT(DISTINCT ms."memberId")::bigint AS count
-        FROM "MemberSkill" ms
-        INNER JOIN "Member" m ON m."id" = ms."memberId"
-        INNER JOIN "Skill" s ON s."id" = ms."skillId"
-        INNER JOIN "SkillCategory" sc ON sc."id" = s."skillCategoryId"
-        WHERE m."status" IN ('APPROVED', 'PENDING')
-        GROUP BY sc."name"
+        SELECT sc.\`name\` AS name, COUNT(DISTINCT ms.\`memberId\`) AS count
+        FROM \`MemberSkill\` ms
+        INNER JOIN \`Member\` m ON m.\`id\` = ms.\`memberId\`
+        INNER JOIN \`Skill\` s ON s.\`id\` = ms.\`skillId\`
+        INNER JOIN \`SkillCategory\` sc ON sc.\`id\` = s.\`skillCategoryId\`
+        WHERE m.\`status\` IN ('APPROVED', 'PENDING')
+        GROUP BY sc.\`name\`
         ORDER BY count DESC, name ASC
         LIMIT 8
       `,
       prisma.$queryRaw<CountRow[]>`
-        SELECT s."name" AS name, COUNT(DISTINCT ms."memberId")::bigint AS count
-        FROM "MemberSkill" ms
-        INNER JOIN "Member" m ON m."id" = ms."memberId"
-        INNER JOIN "Skill" s ON s."id" = ms."skillId"
-        WHERE m."status" IN ('APPROVED', 'PENDING')
-          AND ms."expertiseLevel" IN ('Expert', 'Intermediate')
-        GROUP BY s."name"
+        SELECT s.\`name\` AS name, COUNT(DISTINCT ms.\`memberId\`) AS count
+        FROM \`MemberSkill\` ms
+        INNER JOIN \`Member\` m ON m.\`id\` = ms.\`memberId\`
+        INNER JOIN \`Skill\` s ON s.\`id\` = ms.\`skillId\`
+        WHERE m.\`status\` IN ('APPROVED', 'PENDING')
+          AND ms.\`expertiseLevel\` IN ('Expert', 'Intermediate')
+        GROUP BY s.\`name\`
         ORDER BY count DESC, name ASC
         LIMIT 8
       `,
