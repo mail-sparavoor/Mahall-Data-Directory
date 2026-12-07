@@ -15,11 +15,11 @@ export async function queryPaginatedFamilies(options: FamilyQueryOptions = {}) {
   const where: Prisma.FamilyWhereInput = q
     ? {
         OR: [
-          { familyCode: { contains: q, mode: "insensitive" } },
-          { familyName: { contains: q, mode: "insensitive" } },
-          { headName: { contains: q, mode: "insensitive" } },
-          { wardOrArea: { contains: q, mode: "insensitive" } },
-          { primaryPhone: { contains: q, mode: "insensitive" } },
+          { familyCode: { contains: q } },
+          { familyName: { contains: q } },
+          { headName: { contains: q } },
+          { wardOrArea: { contains: q } },
+          { primaryPhone: { contains: q } },
         ],
       }
     : {};

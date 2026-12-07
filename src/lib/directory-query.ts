@@ -109,7 +109,7 @@ export function buildDirectoryWhereClause(
 
   if (filters.bloodGroup) {
     andConditions.push({
-      bloodGroup: { equals: filters.bloodGroup, mode: "insensitive" },
+      bloodGroup: { equals: filters.bloodGroup },
     });
   }
 
@@ -121,17 +121,17 @@ export function buildDirectoryWhereClause(
     const q = filters.q.trim();
     andConditions.push({
       OR: [
-        { fullName: { contains: q, mode: "insensitive" } },
-        { primaryProfession: { contains: q, mode: "insensitive" } },
-        { primaryJobCategory: { contains: q, mode: "insensitive" } },
-        { primaryOrganization: { contains: q, mode: "insensitive" } },
-        { primaryJobLocation: { contains: q, mode: "insensitive" } },
-        { bloodGroup: { contains: q, mode: "insensitive" } },
+        { fullName: { contains: q } },
+        { primaryProfession: { contains: q } },
+        { primaryJobCategory: { contains: q } },
+        { primaryOrganization: { contains: q } },
+        { primaryJobLocation: { contains: q } },
+        { bloodGroup: { contains: q } },
         {
           family: {
             OR: [
-              { familyName: { contains: q, mode: "insensitive" } },
-              { familyCode: { contains: q, mode: "insensitive" } },
+              { familyName: { contains: q } },
+              { familyCode: { contains: q } },
             ],
           },
         },
@@ -139,10 +139,10 @@ export function buildDirectoryWhereClause(
           occupations: {
             some: {
               OR: [
-                { professionName: { contains: q, mode: "insensitive" } },
-                { jobCategoryName: { contains: q, mode: "insensitive" } },
-                { jobLocation: { contains: q, mode: "insensitive" } },
-                { organization: { contains: q, mode: "insensitive" } },
+                { professionName: { contains: q } },
+                { jobCategoryName: { contains: q } },
+                { jobLocation: { contains: q } },
+                { organization: { contains: q } },
               ],
             },
           },
@@ -151,10 +151,10 @@ export function buildDirectoryWhereClause(
           educations: {
             some: {
               OR: [
-                { educationTypeName: { contains: q, mode: "insensitive" } },
-                { courseName: { contains: q, mode: "insensitive" } },
-                { specialisation: { contains: q, mode: "insensitive" } },
-                { institutionName: { contains: q, mode: "insensitive" } },
+                { educationTypeName: { contains: q } },
+                { courseName: { contains: q } },
+                { specialisation: { contains: q } },
+                { institutionName: { contains: q } },
               ],
             },
           },
@@ -164,10 +164,10 @@ export function buildDirectoryWhereClause(
             some: {
               skill: {
                 OR: [
-                  { name: { contains: q, mode: "insensitive" } },
+                  { name: { contains: q } },
                   {
                     skillCategory: {
-                      name: { contains: q, mode: "insensitive" },
+                      name: { contains: q },
                     },
                   },
                 ],
@@ -178,7 +178,7 @@ export function buildDirectoryWhereClause(
         {
           languages: {
             some: {
-              language: { name: { contains: q, mode: "insensitive" } },
+              language: { name: { contains: q } },
             },
           },
         },
@@ -190,10 +190,10 @@ export function buildDirectoryWhereClause(
     const p = filters.profession.trim();
     andConditions.push({
       OR: [
-        { primaryProfession: { contains: p, mode: "insensitive" } },
+        { primaryProfession: { contains: p } },
         {
           occupations: {
-            some: { professionName: { contains: p, mode: "insensitive" } },
+            some: { professionName: { contains: p } },
           },
         },
       ],
@@ -204,10 +204,10 @@ export function buildDirectoryWhereClause(
     const jc = filters.jobCategory.trim();
     andConditions.push({
       OR: [
-        { primaryJobCategory: { contains: jc, mode: "insensitive" } },
+        { primaryJobCategory: { contains: jc } },
         {
           occupations: {
-            some: { jobCategoryName: { contains: jc, mode: "insensitive" } },
+            some: { jobCategoryName: { contains: jc } },
           },
         },
       ],
@@ -218,10 +218,10 @@ export function buildDirectoryWhereClause(
     const loc = filters.location.trim();
     andConditions.push({
       OR: [
-        { primaryJobLocation: { contains: loc, mode: "insensitive" } },
+        { primaryJobLocation: { contains: loc } },
         {
           occupations: {
-            some: { jobLocation: { contains: loc, mode: "insensitive" } },
+            some: { jobLocation: { contains: loc } },
           },
         },
       ],
@@ -232,7 +232,7 @@ export function buildDirectoryWhereClause(
     const et = filters.educationType.trim();
     andConditions.push({
       educations: {
-        some: { educationTypeName: { contains: et, mode: "insensitive" } },
+        some: { educationTypeName: { contains: et } },
       },
     });
   }
@@ -241,7 +241,7 @@ export function buildDirectoryWhereClause(
     const c = filters.course.trim();
     andConditions.push({
       educations: {
-        some: { courseName: { contains: c, mode: "insensitive" } },
+        some: { courseName: { contains: c } },
       },
     });
   }
@@ -250,7 +250,7 @@ export function buildDirectoryWhereClause(
     const sp = filters.specialisation.trim();
     andConditions.push({
       educations: {
-        some: { specialisation: { contains: sp, mode: "insensitive" } },
+        some: { specialisation: { contains: sp } },
       },
     });
   }
@@ -259,7 +259,7 @@ export function buildDirectoryWhereClause(
     const inst = filters.institution.trim();
     andConditions.push({
       educations: {
-        some: { institutionName: { contains: inst, mode: "insensitive" } },
+        some: { institutionName: { contains: inst } },
       },
     });
   }
@@ -270,7 +270,7 @@ export function buildDirectoryWhereClause(
       skills: {
         some: {
           skill: {
-            name: { contains: sk, mode: "insensitive" },
+            name: { contains: sk },
           },
         },
       },
@@ -284,7 +284,7 @@ export function buildDirectoryWhereClause(
         some: {
           skill: {
             skillCategory: {
-              name: { contains: sc, mode: "insensitive" },
+              name: { contains: sc },
             },
           },
         },
@@ -298,7 +298,7 @@ export function buildDirectoryWhereClause(
       languages: {
         some: {
           language: {
-            name: { contains: lang, mode: "insensitive" },
+            name: { contains: lang },
           },
         },
       },

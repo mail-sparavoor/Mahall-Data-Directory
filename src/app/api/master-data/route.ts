@@ -148,7 +148,7 @@ export async function POST(request: NextRequest) {
 
         const existingSkill = await prisma.skill.findFirst({
           where: {
-            name: { equals: suggestion.name, mode: "insensitive" },
+            name: { equals: suggestion.name },
             skillCategoryId: categoryId,
           },
         });
