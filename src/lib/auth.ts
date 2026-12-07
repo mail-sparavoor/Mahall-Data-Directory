@@ -115,7 +115,7 @@ const getCachedFamilyStatus = unstable_cache(
 );
 
 /**
- * Verifies session AND confirms user/family is still active in PostgreSQL.
+ * Verifies session AND confirms user/family is still active in MySQL.
  * Memoized per-request with React cache() so layout + page never duplicate work.
  */
 export const getVerifiedSession = cache(

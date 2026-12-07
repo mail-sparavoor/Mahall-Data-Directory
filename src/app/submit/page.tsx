@@ -32,9 +32,9 @@ export default async function PublicSubmitPage() {
             Database Connection Required
           </h1>
           <p className="text-sm text-slate-600">
-            The server could not connect to PostgreSQL. Please verify{" "}
+            The server could not connect to MySQL. Please verify{" "}
             <code>DATABASE_URL</code> is configured in your deployment
-            environment variables (using the Supabase Pooler URL on Vercel).
+            environment variables.
           </p>
         </div>
       </main>

@@ -132,7 +132,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(
       {
         error: isDbError
-          ? "Database connection failed. On Vercel, configure DATABASE_URL using Supabase Pooler (IPv4) URL."
+          ? "Database connection failed. Please verify DATABASE_URL is configured for MySQL."
           : "Unable to sign in right now.",
       },
       { status: 500 }
