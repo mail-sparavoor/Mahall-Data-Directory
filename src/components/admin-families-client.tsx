@@ -12,9 +12,11 @@ import {
   Home,
   KeyRound,
   Link2,
+  Pencil,
   Plus,
   Search,
   Users,
+  X,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -58,6 +60,15 @@ export function AdminFamiliesClient({
   const [showCreate, setShowCreate] = useState(false);
   const [showImport, setShowImport] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
+  const [editingFamily, setEditingFamily] = useState<AdminFamilyRow | null>(null);
+  const [editForm, setEditForm] = useState({
+    familyName: "",
+    headName: "",
+    wardOrArea: "",
+    primaryPhone: "",
+  });
+  const [editSaving, setEditSaving] = useState(false);
+  const [editError, setEditError] = useState("");
 
   function copyPublicFormLink() {
     const url = `${window.location.origin}/submit`;
@@ -185,6 +196,47 @@ export function AdminFamiliesClient({
       body: JSON.stringify({ isActive: !family.isActive }),
     });
     router.refresh();
+  }
+
+  function openEditModal(family: AdminFamilyRow) {
+    setEditingFamily(family);
+    setEditForm({
+      familyName: family.familyName,
+      headName: family.headName,
+      wardOrArea: family.wardOrArea ?? "",
+      primaryPhone: family.primaryPhone ?? "",
+    });
+    setEditError("");
+  }
+
+  async function handleUpdateFamily(e: React.FormEvent) {
+    e.preventDefault();
+    if (!editingFamily) return;
+    setEditError("");
+    setEditSaving(true);
+    try {
+      const res = await fetch(`/api/families/${editingFamily.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          familyName: editForm.familyName,
+          headName: editForm.headName,
+          wardOrArea: editForm.wardOrArea || null,
+          primaryPhone: editForm.primaryPhone || null,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setEditError(data.error || "Failed to update family.");
+        return;
+      }
+      setEditingFamily(null);
+      router.refresh();
+    } catch {
+      setEditError("Failed to update family.");
+    } finally {
+      setEditSaving(false);
+    }
   }
 
   return (
@@ -495,15 +547,26 @@ export function AdminFamiliesClient({
                     </button>
                   </td>
                   <td className="px-4 py-3 text-right">
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => resetPasscode(f.id, f.familyCode)}
-                      title="Reset Family Passcode"
-                    >
-                      <KeyRound className="h-3.5 w-3.5" />
-                      Reset Passcode
-                    </Button>
+                    <div className="inline-flex items-center justify-end gap-1">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => openEditModal(f)}
+                        title="Edit Family"
+                      >
+                        <Pencil className="h-3.5 w-3.5" />
+                        Edit
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => resetPasscode(f.id, f.familyCode)}
+                        title="Reset Family Passcode"
+                      >
+                        <KeyRound className="h-3.5 w-3.5" />
+                        Reset Passcode
+                      </Button>
+                    </div>
                   </td>
                 </tr>
               ))}
@@ -540,6 +603,88 @@ export function AdminFamiliesClient({
               <ChevronRight className="h-4 w-4" />
             </Button>
           </div>
+        </div>
+      )}
+      {editingFamily && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
+          <Card className="w-full max-w-lg shadow-xl">
+            <CardHeader className="flex flex-row items-center justify-between pb-3">
+              <CardTitle className="text-base">
+                Edit Family ({editingFamily.familyCode})
+              </CardTitle>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => setEditingFamily(null)}
+              >
+                <X className="h-4 w-4" />
+              </Button>
+            </CardHeader>
+            <CardContent>
+              <form onSubmit={handleUpdateFamily} className="space-y-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="space-y-1.5">
+                    <Label htmlFor="edit-familyName">Family / House Name *</Label>
+                    <Input
+                      id="edit-familyName"
+                      value={editForm.familyName}
+                      onChange={(e) =>
+                        setEditForm({ ...editForm, familyName: e.target.value })
+                      }
+                      required
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="edit-headName">Head of Family *</Label>
+                    <Input
+                      id="edit-headName"
+                      value={editForm.headName}
+                      onChange={(e) =>
+                        setEditForm({ ...editForm, headName: e.target.value })
+                      }
+                      required
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="edit-wardOrArea">Ward / Area</Label>
+                    <Input
+                      id="edit-wardOrArea"
+                      value={editForm.wardOrArea}
+                      onChange={(e) =>
+                        setEditForm({ ...editForm, wardOrArea: e.target.value })
+                      }
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="edit-primaryPhone">Primary Phone</Label>
+                    <Input
+                      id="edit-primaryPhone"
+                      value={editForm.primaryPhone}
+                      onChange={(e) =>
+                        setEditForm({ ...editForm, primaryPhone: e.target.value })
+                      }
+                    />
+                  </div>
+                </div>
+                {editError && (
+                  <p className="text-sm text-red-600">{editError}</p>
+                )}
+                <div className="flex justify-end gap-2 pt-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => setEditingFamily(null)}
+                  >
+                    Cancel
+                  </Button>
+                  <Button type="submit" disabled={editSaving}>
+                    {editSaving ? "Saving..." : "Save Changes"}
+                  </Button>
+                </div>
+              </form>
+            </CardContent>
+          </Card>
         </div>
       )}
     </div>
