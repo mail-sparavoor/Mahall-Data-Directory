@@ -29,15 +29,9 @@ export async function proxy(request: NextRequest) {
     }
   }
 
-  if (pathname === "/login" && session) {
-    return NextResponse.redirect(
-      new URL(session.role === "ADMIN" ? "/admin" : "/family", request.url)
-    );
-  }
-
   return NextResponse.next();
 }
 
 export const config = {
-  matcher: ["/admin/:path*", "/family/:path*", "/login"],
+  matcher: ["/admin/:path*", "/family/:path*"],
 };
