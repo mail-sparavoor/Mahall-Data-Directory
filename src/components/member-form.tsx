@@ -12,6 +12,7 @@ import {
   Save,
   Search,
   Send,
+  Sparkles,
   Trash2,
   X,
 } from "lucide-react";
@@ -589,8 +590,17 @@ export function MemberForm({
         e.preventDefault();
         submitWithAction(role === "ADMIN" ? "APPROVE" : "SUBMIT");
       }}
-      className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-8 space-y-8 shadow-[0_1px_2px_rgba(15,23,42,0.03)]"
+      className="member-form app-card rounded-[24px] border border-slate-200 bg-white p-5 sm:p-8 space-y-8 shadow-[0_1px_2px_rgba(15,23,42,0.03)]"
     >
+      <div className="member-form-intro">
+        <div className="member-form-intro-icon"><Sparkles className="h-5 w-5" /></div>
+        <div className="min-w-0 flex-1">
+          <p className="member-form-kicker">COMMUNITY PROFILE</p>
+          <h2>{initialMember ? "Refresh this member’s profile" : "Add a family member"}</h2>
+          <p>Share the details that help your community recognize and support this member’s talents.</p>
+        </div>
+        <span className="member-form-private">Private &amp; secure</span>
+      </div>
       {initialMember?.status === "REJECTED" && initialMember.rejectionReason && (
         <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
           <p className="font-semibold">Admin Revision Note:</p>
@@ -613,7 +623,7 @@ export function MemberForm({
       )}
 
       {multiStep && (
-        <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3">
+        <div className="member-stepper rounded-xl border border-slate-200 bg-slate-50/70 p-3">
           <div className="grid grid-cols-3 gap-2">
             {[
               { num: 1, label: "Personal Details" },
@@ -653,7 +663,7 @@ export function MemberForm({
       )}
 
       {/* 1. Personal Details */}
-      <section className={multiStep && step !== 1 ? "hidden" : "space-y-4"}>
+      <section className={`member-form-section ${multiStep && step !== 1 ? "hidden" : "space-y-4"}`}>
         {role === "ADMIN" ? (
           <div>
             <label htmlFor="familyId" className={fieldLabelClass}>
@@ -905,8 +915,8 @@ export function MemberForm({
       </section>
 
       {/* 2. Education / Job Details */}
-      <section className={multiStep && step !== 2 ? "hidden" : "space-y-4"}>
-        <h2 className="text-base font-semibold text-slate-900">
+      <section className={`member-form-section ${multiStep && step !== 2 ? "hidden" : "space-y-4"}`}>
+        <h2 className="member-section-title text-base font-semibold text-slate-900">
           Education/Job Details
         </h2>
 
@@ -1447,8 +1457,8 @@ export function MemberForm({
       </section>
 
       {/* 3. Languages & Skills (Dropdown multi-select style) */}
-      <section className={multiStep && step !== 3 ? "hidden" : "space-y-4"}>
-        <h2 className="text-base font-semibold text-slate-900">
+      <section className={`member-form-section ${multiStep && step !== 3 ? "hidden" : "space-y-4"}`}>
+        <h2 className="member-section-title text-base font-semibold text-slate-900">
           Languages &amp; Skills
         </h2>
 
