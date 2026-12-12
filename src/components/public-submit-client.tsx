@@ -46,6 +46,13 @@ export function PublicSubmitClient({
     defaultGender: "MALE" | "FEMALE";
   } | null>(null);
   const [formKey, setFormKey] = useState(0);
+  const activeStep = step === "VERIFY" || step === "CONFIRM" ? 1 : step === "FORM" ? 2 : 3;
+  const masterDataHighlights = [
+    { label: "Education paths", value: masterData.educationTypes.length },
+    { label: "Professions", value: masterData.professions.length },
+    { label: "Skills", value: masterData.skills.length },
+    { label: "Languages", value: masterData.languages.length },
+  ];
 
   async function handleVerifyFamily(e: React.FormEvent) {
     e.preventDefault();
@@ -86,28 +93,58 @@ export function PublicSubmitClient({
   }
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] py-6 px-4 sm:px-6">
-      <div className="max-w-4xl mx-auto space-y-6">
+    <div className="submit-page min-h-screen px-4 py-6 sm:px-6 sm:py-9">
+      <div className="submit-frame mx-auto max-w-5xl space-y-7">
         {/* Top Header */}
-        <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-5 py-4">
+        <header className="submit-header flex flex-col gap-4 rounded-2xl border bg-white px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#064E3B] text-white">
+            <div className="submit-brand-mark grid h-11 w-11 shrink-0 place-items-center rounded-[14px]">
               <Building2 className="h-5 w-5" />
             </div>
             <div>
-              <h1 className="text-base font-semibold text-slate-900">
+              <h1 className="text-sm font-semibold tracking-tight text-slate-900">
                 {mahallName}
               </h1>
-              <p className="text-xs text-slate-500">
-                Public Family Member Data Submission
+              <p className="mt-1 text-[10px] font-medium uppercase tracking-[.14em] text-slate-500">
+                Family member registration
               </p>
             </div>
           </div>
+          <Link href="/login" className="inline-flex items-center gap-2 self-start rounded-lg px-3 py-2 text-xs font-medium text-[#557062] transition hover:bg-[#f2f3ed] sm:self-auto">
+            <ArrowLeft className="h-3.5 w-3.5" /> Family portal
+          </Link>
         </header>
+
+        <section className="submit-intro rounded-2xl px-5 py-6 sm:px-8 sm:py-8">
+          <div className="flex flex-col gap-7 lg:flex-row lg:items-end lg:justify-between">
+            <div className="max-w-xl">
+              <p className="submit-kicker mb-3 text-[10px] font-semibold uppercase">A stronger community, together</p>
+              <h2 className="max-w-lg text-[clamp(1.85rem,4vw,2.8rem)] font-medium leading-[1.1] tracking-[-.045em] text-[#f5f4eb]">Bring your family profile up to date.</h2>
+              <p className="mt-3 max-w-lg text-sm leading-6 text-[#c5d0c4]">Verify your family first, then add a member&apos;s education, profession, skills, and languages.</p>
+            </div>
+            <div className="submit-data-status rounded-xl border px-4 py-3">
+              <p className="mb-2 flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[.12em]"><span className="submit-live-dot h-1.5 w-1.5 rounded-full" />Directory data connected</p>
+              <div className="flex flex-wrap gap-x-4 gap-y-1.5 text-[11px]">
+                {masterDataHighlights.map((item) => <span key={item.label}><strong className="mr-1 text-white">{item.value}</strong>{item.label}</span>)}
+              </div>
+            </div>
+          </div>
+          <div className="submit-progress mt-7 grid grid-cols-3 gap-2 border-t pt-5 sm:mt-8 sm:pt-6">
+            {["Verify family", "Add member", "Review & submit"].map((label, index) => {
+              const number = index + 1;
+              const complete = activeStep > number;
+              const current = activeStep === number;
+              return <div key={label} className={`submit-progress-step ${current ? "is-current" : ""} ${complete ? "is-complete" : ""}`}>
+                <span className="submit-progress-number">{complete ? <CheckCircle2 className="h-3.5 w-3.5" /> : number}</span>
+                <span className="submit-progress-label">{label}</span>
+              </div>;
+            })}
+          </div>
+        </section>
 
         {/* Step 1: Enter Family Primary Phone Number */}
         {step === "VERIFY" && (
-          <Card className="max-w-lg mx-auto">
+          <Card className="submit-card mx-auto max-w-xl">
             <CardHeader className="border-b border-slate-100">
               <CardTitle className="text-lg">
                 Step 1: Verify Your Family
@@ -153,7 +190,7 @@ export function PublicSubmitClient({
 
         {/* Step 1b: Confirm Found Family */}
         {step === "CONFIRM" && verifiedFamily && (
-          <Card className="max-w-lg mx-auto">
+          <Card className="submit-card mx-auto max-w-xl">
             <CardHeader className="border-b border-slate-100">
               <CardTitle className="flex items-center gap-2 text-lg">
                 <Home className="h-5 w-5 text-[#064E3B]" />
@@ -262,7 +299,7 @@ export function PublicSubmitClient({
 
         {/* Step 3: Success Screen */}
         {step === "SUCCESS" && verifiedFamily && (
-          <Card className="max-w-lg mx-auto">
+          <Card className="submit-card submit-success mx-auto max-w-xl">
             <CardContent className="pt-8 pb-8 text-center space-y-4">
               <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-100 text-[#064E3B]">
                 <CheckCircle2 className="h-7 w-7" />

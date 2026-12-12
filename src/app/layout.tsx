@@ -9,9 +9,9 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Mahall Human Resource Directory",
+  title: "Mahall Community | Human Resource Directory",
   description:
-    "Centralized Human Resource Directory for Mahall families, professions, education, skills, and community expertise.",
+    "A shared space to connect Mahall families, discover skills, and grow the community together.",
 };
 
 export default function RootLayout({
@@ -21,7 +21,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${inter.variable} h-full`}>
-      <body className="min-h-full bg-[#F8FAFC] text-slate-900 font-sans">
+      <body className="min-h-full bg-[#F6F5F0] text-[#17241E] font-sans">
         {children}
       </body>
     </html>

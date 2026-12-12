@@ -1,6 +1,6 @@
 # Mahall Human Resource Directory
 
-A practical, role-based **Mahall Human Resource Directory** built with Next.js App Router, TypeScript, Tailwind CSS, Prisma ORM, and PostgreSQL.
+A practical, role-based **Mahall Human Resource Directory** built with Next.js App Router, TypeScript, Tailwind CSS, Prisma ORM, and MySQL.
 
 ## Features
 
@@ -16,13 +16,9 @@ A practical, role-based **Mahall Human Resource Directory** built with Next.js A
 
 ## Running Locally
 
-1. Start the local PostgreSQL database (or point `DATABASE_URL` in `.env` to an existing PostgreSQL instance):
+1. Set `DATABASE_URL` in `.env` to a reachable MySQL database. The Prisma schema in this project uses the MySQL provider.
 
-```bash
-npm run db:start
-```
-
-2. Push the Prisma schema and seed initial master data & sample families (in a second terminal):
+2. On a new development database, push the Prisma schema and seed the initial master data and sample families:
 
 ```bash
 npm run db:push

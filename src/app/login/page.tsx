@@ -10,9 +10,5 @@ export default async function LoginPage() {
     redirect(session.role === "ADMIN" ? "/admin" : "/family");
   }
 
-  return (
-    <main className="min-h-screen flex items-center justify-center bg-[#F8FAFC] px-4 py-10">
-      <LoginForm fixedMode="FAMILY" />
-    </main>
-  );
+  return <LoginForm fixedMode="FAMILY" />;
 }
