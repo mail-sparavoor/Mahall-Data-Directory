@@ -95,7 +95,7 @@ export function PublicSubmitClient({
 
   return (
     <div className="submit-page min-h-screen px-4 py-6 sm:px-6 sm:py-9">
-      <div className="submit-frame mx-auto max-w-5xl space-y-7">
+      <div className="submit-frame mx-auto max-w-7xl space-y-7">
         {/* Top Header */}
         <header className="submit-header flex flex-col gap-4 rounded-2xl border bg-white px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <div className="flex items-center gap-3">
@@ -116,7 +116,8 @@ export function PublicSubmitClient({
           </Link>
         </header>
 
-        <section className="submit-intro rounded-2xl px-5 py-6 sm:px-8 sm:py-8">
+        <section className="submit-workspace">
+          <div className="submit-intro rounded-2xl px-5 py-6 sm:px-8 sm:py-8">
           <div className="flex flex-col gap-7 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-xl">
               <p className="submit-kicker mb-3 text-[10px] font-semibold uppercase">A stronger community, together</p>
@@ -130,34 +131,40 @@ export function PublicSubmitClient({
               </div>
             </div>
           </div>
-          <div className="submit-progress mt-7 grid grid-cols-3 gap-2 border-t pt-5 sm:mt-8 sm:pt-6">
+          </div>
+
+          <div className="submit-workspace-body">
+            <aside className="submit-sidebar" aria-label="Submission progress">
+              <div className="submit-progress">
             {["Verify family", "Add member", "Review & submit"].map((label, index) => {
               const number = index + 1;
               const complete = activeStep > number;
               const current = activeStep === number;
-              return <div key={label} className={`submit-progress-step ${current ? "is-current" : ""} ${complete ? "is-complete" : ""}`}>
-                <span className="submit-progress-number">{complete ? <CheckCircle2 className="h-3.5 w-3.5" /> : number}</span>
-                <span className="submit-progress-label">{label}</span>
-              </div>;
+              return (
+                <div key={label} className={`submit-progress-step ${current ? "is-current" : ""} ${complete ? "is-complete" : ""}`}>
+                  <span className="submit-progress-number">{complete ? <CheckCircle2 className="h-3.5 w-3.5" /> : number}</span>
+                  <span className="submit-progress-label">{label}</span>
+                </div>
+              );
             })}
-          </div>
-        </section>
+              </div>
+            </aside>
+            <div className="submit-stage">
 
         {/* Step 1: Enter Family Primary Phone Number */}
         {step === "VERIFY" && (
-          <Card className="submit-card submit-verify-card mx-auto max-w-xl">
+          <Card className="submit-card submit-verify-card submit-stage-card">
             <CardHeader className="submit-card-header border-b border-slate-100">
               <div className="submit-card-icon">
                 <ShieldCheck className="h-5 w-5" />
               </div>
               <div className="min-w-0">
-                <p className="submit-card-kicker">Your family, your directory</p>
                 <CardTitle className="text-lg">
                   Step 1: Verify Your Family
                 </CardTitle>
                 <p className="mt-1 text-sm text-slate-600">
-                  Enter your family&apos;s registered primary mobile number to
-                  find the right profile before adding member details.
+                  Enter your family&apos;s registered primary mobile number first
+                  to confirm your family before adding member details.
                 </p>
               </div>
             </CardHeader>
@@ -192,12 +199,8 @@ export function PublicSubmitClient({
                   className="submit-primary-button w-full"
                   disabled={verifying}
                 >
-                  {verifying ? "Checking..." : "Find My Family"}
+                  {verifying ? "Checking..." : "Verify Family"}
                 </Button>
-                <p className="submit-privacy-note">
-                  <ShieldCheck className="h-3.5 w-3.5" />
-                  Your number is only used to match your registered family.
-                </p>
               </form>
             </CardContent>
           </Card>
@@ -205,7 +208,7 @@ export function PublicSubmitClient({
 
         {/* Step 1b: Confirm Found Family */}
         {step === "CONFIRM" && verifiedFamily && (
-          <Card className="submit-card mx-auto max-w-xl">
+          <Card className="submit-card submit-stage-card">
             <CardHeader className="border-b border-slate-100">
               <CardTitle className="flex items-center gap-2 text-lg">
                 <Home className="h-5 w-5 text-[#064E3B]" />
@@ -317,7 +320,7 @@ export function PublicSubmitClient({
 
         {/* Step 3: Success Screen */}
         {step === "SUCCESS" && verifiedFamily && (
-          <Card className="submit-card submit-success mx-auto max-w-xl">
+          <Card className="submit-card submit-success submit-stage-card">
             <CardContent className="pt-8 pb-8 text-center space-y-4">
               <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-100 text-[#064E3B]">
                 <CheckCircle2 className="h-7 w-7" />
@@ -358,6 +361,9 @@ export function PublicSubmitClient({
             </CardContent>
           </Card>
         )}
+            </div>
+          </div>
+        </section>
       </div>
     </div>
   );
