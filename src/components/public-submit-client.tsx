@@ -8,6 +8,7 @@ import {
   CheckCircle2,
   Home,
   Phone,
+  ShieldCheck,
   UserPlus,
 } from "lucide-react";
 import { MemberForm, type MasterDataBundle } from "@/components/member-form";
@@ -144,23 +145,29 @@ export function PublicSubmitClient({
 
         {/* Step 1: Enter Family Primary Phone Number */}
         {step === "VERIFY" && (
-          <Card className="submit-card mx-auto max-w-xl">
-            <CardHeader className="border-b border-slate-100">
-              <CardTitle className="text-lg">
-                Step 1: Verify Your Family
-              </CardTitle>
-              <p className="text-sm text-slate-600">
-                Enter your family&apos;s registered primary mobile number first
-                to confirm your family before adding member details.
-              </p>
+          <Card className="submit-card submit-verify-card mx-auto max-w-xl">
+            <CardHeader className="submit-card-header border-b border-slate-100">
+              <div className="submit-card-icon">
+                <ShieldCheck className="h-5 w-5" />
+              </div>
+              <div className="min-w-0">
+                <p className="submit-card-kicker">Your family, your directory</p>
+                <CardTitle className="text-lg">
+                  Step 1: Verify Your Family
+                </CardTitle>
+                <p className="mt-1 text-sm text-slate-600">
+                  Enter your family&apos;s registered primary mobile number to
+                  find the right profile before adding member details.
+                </p>
+              </div>
             </CardHeader>
             <CardContent className="pt-5">
-              <form onSubmit={handleVerifyFamily} className="space-y-4">
+              <form onSubmit={handleVerifyFamily} className="submit-verify-form space-y-4">
                 <div>
                   <Label htmlFor="publicPrimaryPhone">
                     Family Primary Mobile Number *
                   </Label>
-                  <div className="relative">
+                  <div className="submit-phone-field relative">
                     <Phone className="h-4 w-4 text-slate-400 absolute left-3 top-3" />
                     <Input
                       id="publicPrimaryPhone"
@@ -175,14 +182,22 @@ export function PublicSubmitClient({
                 </div>
 
                 {error && (
-                  <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+                  <div className="submit-error rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
                     {error}
                   </div>
                 )}
 
-                <Button type="submit" className="w-full" disabled={verifying}>
-                  {verifying ? "Checking..." : "Verify Family"}
+                <Button
+                  type="submit"
+                  className="submit-primary-button w-full"
+                  disabled={verifying}
+                >
+                  {verifying ? "Checking..." : "Find My Family"}
                 </Button>
+                <p className="submit-privacy-note">
+                  <ShieldCheck className="h-3.5 w-3.5" />
+                  Your number is only used to match your registered family.
+                </p>
               </form>
             </CardContent>
           </Card>
@@ -198,10 +213,13 @@ export function PublicSubmitClient({
               </CardTitle>
             </CardHeader>
             <CardContent className="pt-5 space-y-4">
-              <div className="rounded-lg border border-emerald-200 bg-emerald-50/70 p-4 space-y-1.5">
-                <p className="text-xs uppercase font-semibold tracking-wide text-[#064E3B]">
-                  Registered Family Found
-                </p>
+              <div className="submit-family-found rounded-lg border border-emerald-200 bg-emerald-50/70 p-4 space-y-1.5">
+                <div className="flex items-center justify-between gap-3">
+                  <p className="text-xs uppercase font-semibold tracking-wide text-[#064E3B]">
+                    Registered Family Found
+                  </p>
+                  <CheckCircle2 className="h-5 w-5 text-emerald-700" />
+                </div>
                 <p className="text-lg font-semibold text-slate-900">
                   {verifiedFamily.familyName}
                 </p>
@@ -242,7 +260,7 @@ export function PublicSubmitClient({
         {/* Step 2: Member Data Entry Form */}
         {step === "FORM" && verifiedFamily && submissionToken && (
           <div className="space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50/70 px-4 py-3">
+            <div className="submit-family-banner flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50/70 px-4 py-3">
               <div className="text-sm">
                 <span className="text-slate-600">Submitting member for: </span>
                 <strong className="text-[#064E3B]">
