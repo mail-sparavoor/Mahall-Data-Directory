@@ -54,7 +54,7 @@ export function LoginForm({ fixedMode = "FAMILY" }: { fixedMode?: "FAMILY" | "AD
   }
 
   return (
-    <main className="login-page">
+    <main className={`login-page${mode === "ADMIN" ? " login-admin" : ""}`}>
       <section className="login-story" aria-label="About the Mahall directory">
         <div className="login-story-brand flex items-center gap-3">
           <div className="login-brand-mark grid h-11 w-11 place-items-center rounded-[14px]"><Building2 className="h-5 w-5" /></div>

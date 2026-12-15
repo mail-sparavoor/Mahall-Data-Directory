@@ -597,7 +597,6 @@ export function MemberForm({
         <div className="min-w-0 flex-1">
           <p className="member-form-kicker">COMMUNITY PROFILE</p>
           <h2>{initialMember ? "Refresh this member’s profile" : "Add a family member"}</h2>
-          <p>Share the details that help your community recognize and support this member’s talents.</p>
         </div>
         <span className="member-form-private">Private &amp; secure</span>
       </div>

@@ -820,3 +820,139 @@ input:focus, select:focus, textarea:focus {
   .submit-progress-step { min-height:62px; }
   .submit-stage { padding:17px 0 3px; }
 }
+
+/* Admin workspace matches the simple white-and-teal public form theme. */
+.portal-admin { color:#27332f; background:#f4f6f5; }
+.portal-admin .portal-sidebar,
+.portal-admin .portal-mobile-header,
+.portal-admin .portal-mobile-drawer {
+  color:#27332f;
+  background:#fff;
+  border-color:#e1e6e4 !important;
+}
+.portal-admin .portal-brand { border-color:#e8ecea !important; }
+.portal-admin .portal-brand-mark { color:#fff; background:#268e7b; box-shadow:none; }
+.portal-admin .portal-brand p:first-child { color:#27332f; }
+.portal-admin .portal-brand p:last-child,
+.portal-admin .portal-sidebar > .px-7 p,
+.portal-admin .portal-nav-label { color:#78837e; }
+.portal-admin .portal-nav-link { color:#53615b; }
+.portal-admin .portal-nav-link:hover { color:#176b5b; background:#f1f6f4; }
+.portal-admin .portal-nav-link[data-active="true"] { color:#fff; background:#268e7b; box-shadow:none; }
+.portal-admin .portal-sidebar-footer { border-color:#e8ecea !important; }
+.portal-admin .portal-user-card { background:#f6f9f7; border-color:#e1e8e4 !important; }
+.portal-admin .portal-user-card p:first-child { color:#27332f; }
+.portal-admin .portal-user-card p:last-child { color:#77827d; }
+.portal-admin .portal-sidebar-footer button { color:#53615b; }
+.portal-admin .portal-sidebar-footer button:hover { color:#176b5b; background:#edf5f1; }
+.portal-admin .portal-sidebar > .px-7.pb-5:last-child { color:#77827d; }
+.portal-admin .portal-main { background:#f4f6f5; }
+.portal-admin .portal-topbar { background:rgba(255,255,255,.92); border-color:#e1e6e4 !important; }
+.portal-admin .portal-topbar .text-\[\#879087\] { color:#78837e; }
+.portal-admin .portal-topbar .text-\[\#3d5348\] { color:#53615b; }
+.portal-admin .portal-topbar .text-\[\#26372c\] { color:#27332f; }
+.portal-admin .portal-topbar .text-\[\#8a938b\] { color:#77827d; }
+.portal-admin .portal-topbar .border-\[\#e4deca\] { border-color:#dce5e1; }
+.portal-admin .portal-topbar .bg-\[\#eee9d9\] { background:#edf5f1; }
+.portal-admin .portal-topbar .text-\[\#486254\] { color:#176b5b; }
+.portal-admin .portal-content { color:#27332f; }
+.portal-admin .portal-content h1,
+.portal-admin .portal-content h2:not(.app-card h2) { color:#27332f; }
+.portal-admin .portal-content h1::after { background:#268e7b; }
+.portal-admin .portal-content h1 + p { color:#6f7975; }
+.portal-admin .app-card,
+.portal-admin .portal-content .app-card:has(form),
+.portal-admin .member-form.app-card {
+  border-color:#e1e6e4 !important;
+  color:#27332f !important;
+  background:#fff !important;
+  box-shadow:0 3px 12px rgba(15,37,32,.045) !important;
+}
+.portal-admin .app-card::before { display:none; }
+.portal-admin .portal-content .app-card:has(form) > .border-b,
+.portal-admin .portal-content .app-card:has(form) .border-t { border-color:#e8ecea !important; }
+.portal-admin .app-card h2,
+.portal-admin .app-card h3,
+.portal-admin .app-card [class~="text-slate-900"],
+.portal-admin .app-card [class~="text-slate-800"] { color:#27332f !important; }
+.portal-admin .app-card [class~="text-slate-700"] { color:#4e5a55 !important; }
+.portal-admin .app-card [class~="text-slate-600"],
+.portal-admin .app-card [class~="text-slate-500"] { color:#6f7975 !important; }
+.portal-admin label { color:#3f4b46; }
+.portal-admin input:not([type="checkbox"]):not([type="radio"]),
+.portal-admin select,
+.portal-admin textarea {
+  border-color:#d9dfdc !important;
+  border-radius:7px !important;
+  color:#27332f;
+  background:#fff;
+}
+.portal-admin input::placeholder,
+.portal-admin textarea::placeholder { color:#9aa39f; }
+.portal-admin input:focus,
+.portal-admin select:focus,
+.portal-admin textarea:focus { border-color:#268e7b !important; box-shadow:0 0 0 3px rgba(38,142,123,.12); }
+.portal-admin input[type="checkbox"],
+.portal-admin input[type="radio"] { accent-color:#268e7b; }
+.portal-admin table { border-color:#e1e6e4; border-radius:12px; }
+.portal-admin thead th { color:#6f7975; background:#f5f8f6; border-color:#e8ecea; }
+.portal-admin tbody tr:hover { background:#f7faf8; }
+.portal-admin tbody tr:not(:last-child) td { border-color:#e8ecea; }
+.portal-admin .divide-y > :not(:last-child) { border-color:#e8ecea; }
+.portal-admin [class~="bg-slate-50"] { background-color:#f5f8f6; }
+.portal-admin [class~="bg-slate-100"] { background-color:#eff4f1; }
+.portal-admin [class~="text-[#064E3B]"],
+.portal-admin [class~="text-[#155447]"] { color:#176b5b; }
+.portal-admin [class~="bg-[#064E3B]"] { color:#fff; background-color:#268e7b; }
+.portal-admin [class~="hover:bg-[#053f30]"]:hover { background-color:#1f7969; }
+.portal-admin [class~="focus-visible:ring-[#064E3B]"]:focus-visible { --tw-ring-color:#268e7b; }
+.portal-admin .bg-emerald-50\/60,
+.portal-admin .bg-emerald-50\/70 { background:#edf7f2; }
+.portal-admin .text-emerald-800 { color:#176b5b; }
+
+/* Keep the administrator sign-in screen consistent with its workspace. */
+.login-admin { background:#f4f6f5; }
+.login-admin .login-story { color:#27332f; background:#fff; }
+.login-admin .login-story::before,
+.login-admin .login-story::after { border-color:rgba(38,142,123,.12); }
+.login-admin .login-story-brand p:first-child,
+.login-admin .login-story-content h1,
+.login-admin .login-stat p:first-child { color:#27332f; }
+.login-admin .login-story-brand p:last-child,
+.login-admin .login-story-content > p:last-of-type,
+.login-admin .login-stat p:last-child,
+.login-admin .login-story-foot { color:#6f7975; }
+.login-admin .login-story-content > p:first-child { color:#268e7b; }
+.login-admin .login-orbit { border-color:rgba(38,142,123,.18); background:radial-gradient(circle,rgba(38,142,123,.12) 0 27%,transparent 28% 49%,rgba(38,142,123,.06) 50% 51%,transparent 52%); }
+.login-admin .login-orbit::before { border-color:rgba(38,142,123,.14); }
+.login-admin .login-orbit::after { border-color:rgba(38,142,123,.22); }
+.login-admin .login-orbit-core,
+.login-admin .login-brand-mark { color:#fff; background:#268e7b; box-shadow:none; }
+.login-admin .login-form-area { background:#f4f6f5; }
+.login-admin .login-kicker { color:#268e7b; }
+.login-admin .login-form-area h2 { color:#27332f; }
+.login-admin .login-form-area > div > div:first-child > p:last-child { color:#6f7975; }
+.login-admin .login-panel { border-color:#e1e6e4; border-radius:14px; color:#27332f; background:#fff; box-shadow:0 4px 16px rgba(15,37,32,.05); }
+.login-admin .login-panel h2,
+.login-admin .login-panel p { color:#4e5a55; }
+.login-admin .login-panel label { color:#3f4b46 !important; }
+.login-admin .login-panel input { border-color:#d9dfdc !important; border-radius:7px !important; color:#27332f; background:#fff; }
+.login-admin .login-panel input::placeholder { color:#9aa39f; }
+.login-admin .login-panel input:focus { border-color:#268e7b !important; }
+.login-admin .login-panel .border-b { border-color:#e8ecea; }
+.login-admin .login-panel .bg-\[\#edf1e9\] { color:#176b5b; background:#edf7f2; }
+.login-admin .login-submit { color:#fff !important; background:#268e7b !important; box-shadow:none; }
+.login-admin .login-submit:hover { background:#1f7969 !important; }
+.login-admin .login-security { border-color:#e8ecea; }
+.login-admin .login-security p { color:#6f7975; }
+.login-admin .login-form-wrap > div:nth-last-child(2),
+.login-admin .login-form-wrap > div:last-child { color:#77827d; }
+.login-admin .login-form-wrap > div:nth-last-child(2) a { color:#176b5b; }
+.login-admin .login-form-wrap > div:nth-last-child(2) a:hover { color:#1f7969; }
+
+@media (max-width:767px) {
+  .portal-admin .portal-mobile-header { color:#27332f; }
+  .portal-admin .portal-mobile-header p:last-child { color:#77827d; }
+  .portal-admin .portal-mobile-header button { color:#53615b; }
+  .portal-admin .portal-mobile-header button:hover { background:#f1f6f4; }
+}

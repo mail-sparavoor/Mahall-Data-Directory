@@ -104,7 +104,7 @@ export function PortalShell({ role, title, subtitle, navItems, children }: Porta
   );
 
   return (
-    <div className="portal-root min-h-screen md:flex">
+    <div className={`portal-root min-h-screen md:flex${isAdmin ? " portal-admin" : ""}`}>
       <header className="portal-mobile-header sticky top-0 z-40 flex items-center justify-between border-b px-4 py-3 md:hidden">
         <div className="flex min-w-0 items-center gap-2.5">
           <div className="portal-brand-mark grid h-9 w-9 shrink-0 place-items-center rounded-xl"><Building2 className="h-[18px] w-[18px]" /></div>
