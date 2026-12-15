@@ -878,6 +878,41 @@ input:focus, select:focus, textarea:focus {
 .portal-themed .app-card [class~="text-slate-700"] { color:#4e5a55 !important; }
 .portal-themed .app-card [class~="text-slate-600"],
 .portal-themed .app-card [class~="text-slate-500"] { color:#6f7975 !important; }
+.portal-themed .member-form-intro { border-color:#e8ecea; }
+.portal-themed .member-form-intro h2 { color:#27332f; }
+.portal-themed .member-form-intro-icon { border-color:#d6e8e1; color:#268e7b; background:#f0f7f4; }
+.portal-themed .member-form-private { border-color:#dce5e1; color:#52615b; background:#f6f9f7; }
+.portal-themed .member-stepper { border-color:#e5e9e7 !important; background:#f5f7f6 !important; }
+.portal-themed .member-stepper .bg-white { color:#6f7975; background:#fff !important; border-color:#e0e5e2 !important; }
+.portal-themed .member-stepper .bg-emerald-100 { color:#176b5b; background:#e6f3ed; }
+.portal-themed .member-stepper [class~="bg-[#064E3B]"] { color:#fff !important; background:#268e7b !important; }
+.portal-themed .member-form .member-form-section,
+.portal-themed .member-form > section:last-of-type { border-color:#e5e9e7 !important; background:#fff !important; }
+.portal-themed .member-form-section > h2 { border-color:#e8ecea; color:#394740; }
+.portal-themed .member-form .text-slate-900,
+.portal-themed .member-form .text-slate-800 { color:#27332f !important; }
+.portal-themed .member-form .text-slate-700 { color:#4e5a55 !important; }
+.portal-themed .member-form .text-slate-600,
+.portal-themed .member-form .text-slate-500 { color:#6f7975 !important; }
+.portal-themed .member-form input:not([type="checkbox"]):not([type="radio"]),
+.portal-themed .member-form select,
+.portal-themed .member-form textarea { border-color:#d9dfdc !important; color:#27332f; background:#fff !important; }
+.portal-themed .member-form input::placeholder,
+.portal-themed .member-form textarea::placeholder { color:#9aa39f; }
+.portal-themed .member-form input:focus,
+.portal-themed .member-form select:focus,
+.portal-themed .member-form textarea:focus { border-color:#268e7b !important; box-shadow:0 0 0 3px rgba(38,142,123,.12); }
+.portal-themed .member-form .bg-white { background:#fff !important; }
+.portal-themed .member-form .border-slate-200,
+.portal-themed .member-form .border-slate-100 { border-color:#e0e5e2 !important; }
+.portal-themed .member-form .bg-slate-50,
+.portal-themed .member-form .bg-slate-50\/70 { background:#f5f7f6 !important; }
+.portal-themed .member-form .text-\[\#064E3B\],
+.portal-themed .member-form .text-\[\#155447\] { color:#176b5b !important; }
+.portal-themed .member-form .bg-emerald-50,
+.portal-themed .member-form .bg-emerald-50\/70 { background:#edf7f2 !important; }
+.portal-themed .member-form .border-emerald-200 { border-color:#cce6da !important; }
+.portal-themed .member-form .text-emerald-800 { color:#176b5b !important; }
 .portal-themed label { color:#3f4b46; }
 .portal-themed input:not([type="checkbox"]):not([type="radio"]),
 .portal-themed select,
