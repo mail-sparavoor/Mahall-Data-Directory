@@ -118,19 +118,12 @@ export function PublicSubmitClient({
 
         <section className="submit-workspace">
           <div className="submit-intro rounded-2xl px-5 py-6 sm:px-8 sm:py-8">
-          <div className="flex flex-col gap-7 lg:flex-row lg:items-end lg:justify-between">
-            <div className="max-w-xl">
-              <p className="submit-kicker mb-3 text-[10px] font-semibold uppercase">A stronger community, together</p>
-              <h2 className="max-w-lg text-[clamp(1.85rem,4vw,2.8rem)] font-medium leading-[1.1] tracking-[-.045em] text-[#f5f4eb]">Bring your family profile up to date.</h2>
-              <p className="mt-3 max-w-lg text-sm leading-6 text-[#c5d0c4]">Verify your family first, then add a member&apos;s education, profession, skills, and languages.</p>
-            </div>
             <div className="submit-data-status rounded-xl border px-4 py-3">
               <p className="mb-2 flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[.12em]"><span className="submit-live-dot h-1.5 w-1.5 rounded-full" />Directory data connected</p>
               <div className="flex flex-wrap gap-x-4 gap-y-1.5 text-[11px]">
                 {masterDataHighlights.map((item) => <span key={item.label}><strong className="mr-1 text-white">{item.value}</strong>{item.label}</span>)}
               </div>
             </div>
-          </div>
           </div>
 
           <div className="submit-workspace-body">
@@ -162,10 +155,6 @@ export function PublicSubmitClient({
                 <CardTitle className="text-lg">
                   Step 1: Verify Your Family
                 </CardTitle>
-                <p className="mt-1 text-sm text-slate-600">
-                  Enter your family&apos;s registered primary mobile number first
-                  to confirm your family before adding member details.
-                </p>
               </div>
             </CardHeader>
             <CardContent className="pt-5">
