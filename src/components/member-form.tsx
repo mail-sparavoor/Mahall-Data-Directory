@@ -1589,8 +1589,8 @@ export function MemberForm({
                         onClick={() => toggleSkill(sk.id)}
                         className={`w-full flex items-center justify-between px-3.5 py-2.5 text-left text-sm transition-colors cursor-pointer ${
                           selected
-                            ? "bg-[#d6c7a9]/45 text-slate-900 font-medium"
-                            : "text-slate-800 hover:bg-[#d6c7a9]/25"
+                            ? "bg-[#edf7f2] text-slate-900 font-medium"
+                            : "text-slate-800 hover:bg-[#f5f8f6]"
                         }`}
                       >
                         <span>{sk.name}</span>
@@ -1746,8 +1746,8 @@ export function MemberForm({
                         onClick={() => toggleLanguage(lang.id)}
                         className={`w-full flex items-center justify-between px-3.5 py-2.5 text-left text-sm transition-colors cursor-pointer ${
                           selected
-                            ? "bg-[#d6c7a9]/45 text-slate-900 font-medium"
-                            : "text-slate-800 hover:bg-[#d6c7a9]/25"
+                            ? "bg-[#edf7f2] text-slate-900 font-medium"
+                            : "text-slate-800 hover:bg-[#f5f8f6]"
                         }`}
                       >
                         <span>{lang.name}</span>

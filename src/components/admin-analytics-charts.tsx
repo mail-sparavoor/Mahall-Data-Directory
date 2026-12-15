@@ -46,7 +46,7 @@ export function AdminAnalyticsCharts({
               <Tooltip />
               <Bar
                 dataKey="count"
-                fill="#064E3B"
+                fill="#268e7b"
                 radius={[0, 4, 4, 0]}
                 className="cursor-pointer"
                 onClick={(entry) => {
@@ -86,7 +86,7 @@ export function AdminAnalyticsCharts({
               <Tooltip />
               <Bar
                 dataKey="count"
-                fill="#059669"
+                fill="#65b6a5"
                 radius={[0, 4, 4, 0]}
                 className="cursor-pointer"
                 onClick={(entry) => {
