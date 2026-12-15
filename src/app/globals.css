@@ -956,3 +956,63 @@ input:focus, select:focus, textarea:focus {
   .portal-admin .portal-mobile-header button { color:#53615b; }
   .portal-admin .portal-mobile-header button:hover { background:#f1f6f4; }
 }
+
+@media (max-width:520px) {
+  .member-form .member-form-intro {
+    display:grid;
+    grid-template-columns:50px minmax(0,1fr);
+    align-items:start;
+    column-gap:14px;
+    row-gap:8px;
+  }
+  .member-form .member-form-intro-icon { grid-column:1; grid-row:1; }
+  .member-form .member-form-intro > .min-w-0 { grid-column:2; grid-row:1; }
+  .member-form .member-form-intro h2 { font-size:1.3rem; line-height:1.22; overflow-wrap:normal; }
+  .member-form .member-form-private {
+    grid-column:2;
+    grid-row:2;
+    justify-self:start;
+    margin:0;
+  }
+  .member-form .member-stepper { padding:5px !important; }
+  .member-form .member-stepper .grid { gap:5px; }
+  .member-form .member-stepper .grid > div {
+    min-width:0;
+    min-height:64px;
+    flex-direction:column;
+    align-items:flex-start;
+    justify-content:center;
+    gap:5px;
+    padding:7px 6px;
+  }
+  .member-form .member-stepper .grid > div > span:last-child {
+    display:block;
+    width:100%;
+    overflow:visible;
+    font-size:10px;
+    line-height:1.2;
+    white-space:normal;
+    overflow-wrap:anywhere;
+    text-overflow:clip;
+  }
+  .member-form .family-member-summary { align-items:flex-start; flex-direction:column; gap:3px; }
+  .member-form .family-member-summary > span:last-child { overflow-wrap:anywhere; }
+  .member-form .whatsapp-number-control > select {
+    width:74px;
+    flex:0 0 74px;
+    padding-inline:10px;
+    border:0 !important;
+    border-right:1px solid #e0e5e2 !important;
+    border-radius:0 !important;
+  }
+  .member-form .whatsapp-number-control > input {
+    width:0;
+    min-width:0;
+    flex:1 1 0%;
+    padding-right:8px;
+    padding-left:12px;
+    border:0 !important;
+    border-radius:0 !important;
+    background:transparent;
+  }
+}

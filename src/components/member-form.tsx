@@ -687,7 +687,7 @@ export function MemberForm({
             )}
           </div>
         ) : familyLabel ? (
-          <div className="flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-sm">
+          <div className="family-member-summary flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-sm">
             <span className="text-slate-500">Family</span>
             <span className="font-medium text-slate-900">{familyLabel}</span>
           </div>
@@ -729,7 +729,7 @@ export function MemberForm({
           <label htmlFor="whatsappLocal" className={fieldLabelClass}>
             WhatsApp number
           </label>
-          <div className="flex h-11 w-full rounded-lg border border-slate-200 bg-white overflow-hidden focus-within:border-[#064E3B] focus-within:ring-2 focus-within:ring-[#064E3B]/15">
+          <div className="whatsapp-number-control flex h-11 w-full min-w-0 rounded-lg border border-slate-200 bg-white overflow-hidden focus-within:border-[#064E3B] focus-within:ring-2 focus-within:ring-[#064E3B]/15">
             <select
               aria-label="Country code"
               value={waCode}
