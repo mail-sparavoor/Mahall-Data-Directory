@@ -60,6 +60,7 @@ export function AdminFamiliesClient({
   const [showCreate, setShowCreate] = useState(false);
   const [showImport, setShowImport] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
+  const [copiedFamilyRegistrationLink, setCopiedFamilyRegistrationLink] = useState(false);
   const [editingFamily, setEditingFamily] = useState<AdminFamilyRow | null>(null);
   const [editForm, setEditForm] = useState({
     familyName: "",
@@ -75,6 +76,13 @@ export function AdminFamiliesClient({
     navigator.clipboard.writeText(url);
     setCopiedLink(true);
     setTimeout(() => setCopiedLink(false), 2500);
+  }
+
+  function copyFamilyRegistrationLink() {
+    const url = `${window.location.origin}/register-family`;
+    navigator.clipboard.writeText(url);
+    setCopiedFamilyRegistrationLink(true);
+    setTimeout(() => setCopiedFamilyRegistrationLink(false), 2500);
   }
 
   // Create form state
@@ -252,6 +260,19 @@ export function AdminFamiliesClient({
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
+          <Button variant="outline" onClick={copyFamilyRegistrationLink}>
+            {copiedFamilyRegistrationLink ? (
+              <>
+                <Check className="h-4 w-4" />
+                Copied /register-family Link
+              </>
+            ) : (
+              <>
+                <Copy className="h-4 w-4" />
+                Copy Family Registration Link
+              </>
+            )}
+          </Button>
           <Button variant="secondary" onClick={copyPublicFormLink}>
             {copiedLink ? (
               <>
@@ -288,20 +309,24 @@ export function AdminFamiliesClient({
       </div>
 
       <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-sm">
-        <div className="flex items-center gap-2 text-slate-700">
+        <div className="flex items-start gap-2 text-slate-700">
           <Link2 className="h-4 w-4 text-[#064E3B] shrink-0" />
-          <span>
-            Public Member Submission Link:{" "}
-            <Link
-              href="/submit"
-              target="_blank"
-              className="font-semibold text-[#064E3B] underline"
-            >
-              /submit
-            </Link>{" "}
-            — Families verify with their primary phone number and submit member
-            data.
-          </span>
+          <div className="space-y-1.5">
+            <p>
+              Public Family Registration Link:{" "}
+              <Link href="/register-family" target="_blank" className="font-semibold text-[#064E3B] underline">
+                /register-family
+              </Link>{" "}
+              — Families submit their house number and contact details for admin review.
+            </p>
+            <p>
+              Public Member Submission Link:{" "}
+              <Link href="/submit" target="_blank" className="font-semibold text-[#064E3B] underline">
+                /submit
+              </Link>{" "}
+              — Families verify with their primary phone number and submit member data.
+            </p>
+          </div>
         </div>
       </div>
 

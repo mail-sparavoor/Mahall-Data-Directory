@@ -63,6 +63,15 @@ export const createFamilySchema = z.object({
   consentGiven: z.boolean().optional(),
 });
 
+export const publicFamilyRegistrationSchema = z.object({
+  familyCode: z.string().trim().min(1, "Mahall House Number is required").max(24),
+  familyName: z.string().trim().min(2, "Family Name is required").max(120),
+  headName: z.string().trim().min(2, "Family Head Name is required").max(120),
+  wardOrArea: z.string().trim().min(1, "Ward is required").max(120),
+  primaryPhone: z.string().trim().min(7, "Enter a valid primary mobile number").max(24),
+  website: z.string().max(120).optional(),
+});
+
 export const updateFamilySchema = z.object({
   familyName: z.string().trim().min(2).max(120).optional(),
   headName: z.string().trim().min(2).max(120).optional(),
