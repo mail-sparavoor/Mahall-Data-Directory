@@ -5,6 +5,7 @@ import { ArrowRight, Building2, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Select } from "@/components/ui/select";
 
 const emptyForm = {
   familyCode: "",
@@ -152,14 +153,18 @@ export function PublicFamilyRegistrationForm() {
               <div className="grid gap-5 sm:grid-cols-2">
                 <div>
                   <Label htmlFor="family-ward">Ward *</Label>
-                  <Input
+                  <Select
                     id="family-ward"
-                    maxLength={120}
-                    placeholder="Enter ward"
                     value={form.wardOrArea}
                     onChange={(event) => updateField("wardOrArea", event.target.value)}
                     required
-                  />
+                  >
+                    <option value="" disabled>Select ward</option>
+                    <option value="Ward 1">Ward 1</option>
+                    <option value="Ward 2">Ward 2</option>
+                    <option value="Ward 3">Ward 3</option>
+                    <option value="Ward 4">Ward 4</option>
+                  </Select>
                 </div>
                 <div>
                   <Label htmlFor="family-primary-mobile">Primary Mobile Number *</Label>
