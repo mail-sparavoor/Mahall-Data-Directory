@@ -23,6 +23,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
+import { Select } from "@/components/ui/select";
+
+const wardOptions = ["Ward 1", "Ward 2", "Ward 3", "Ward 4"];
 
 export interface AdminFamilyRow {
   id: string;
@@ -369,11 +372,15 @@ export function AdminFamiliesClient({
               </div>
               <div>
                 <Label>Ward / Area</Label>
-                <Input
-                  placeholder="e.g. Ward 3 - West Colony"
+                <Select
                   value={wardOrArea}
                   onChange={(e) => setWardOrArea(e.target.value)}
-                />
+                >
+                  <option value="">Select ward</option>
+                  {wardOptions.map((ward) => (
+                    <option key={ward} value={ward}>{ward}</option>
+                  ))}
+                </Select>
               </div>
               <div>
                 <Label>Primary Mobile Number *</Label>
@@ -673,13 +680,21 @@ export function AdminFamiliesClient({
                   </div>
                   <div className="space-y-1.5">
                     <Label htmlFor="edit-wardOrArea">Ward / Area</Label>
-                    <Input
+                    <Select
                       id="edit-wardOrArea"
                       value={editForm.wardOrArea}
                       onChange={(e) =>
                         setEditForm({ ...editForm, wardOrArea: e.target.value })
                       }
-                    />
+                    >
+                      <option value="">Select ward</option>
+                      {!wardOptions.includes(editForm.wardOrArea) && editForm.wardOrArea && (
+                        <option value={editForm.wardOrArea}>{editForm.wardOrArea}</option>
+                      )}
+                      {wardOptions.map((ward) => (
+                        <option key={ward} value={ward}>{ward}</option>
+                      ))}
+                    </Select>
                   </div>
                   <div className="space-y-1.5">
                     <Label htmlFor="edit-primaryPhone">Primary Phone</Label>
