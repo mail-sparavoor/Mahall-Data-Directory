@@ -68,7 +68,7 @@ export const publicFamilyRegistrationSchema = z.object({
   familyName: z.string().trim().min(2, "Family Name is required").max(120),
   headName: z.string().trim().min(2, "Family Head Name is required").max(120),
   wardOrArea: z.string().trim().min(1, "Ward is required").max(120),
-  primaryPhone: z.string().trim().min(7, "Enter a valid primary mobile number").max(24),
+  primaryPhone: z.string().regex(/^\d{10}$/, "Enter a 10-digit mobile number using English digits."),
   website: z.string().max(120).optional(),
 });
 

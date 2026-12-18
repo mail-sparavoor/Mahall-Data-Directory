@@ -23,9 +23,9 @@ export async function POST(request: NextRequest) {
 
     const familyCode = data.familyCode.toUpperCase();
     const primaryPhoneNormalized = normalizePhoneKey(data.primaryPhone);
-    if (primaryPhoneNormalized.length < 7 || primaryPhoneNormalized.length > 15) {
+    if (!/^\d{10}$/.test(primaryPhoneNormalized) || data.primaryPhone !== primaryPhoneNormalized) {
       return NextResponse.json(
-        { error: "Enter a valid primary mobile number." },
+        { error: "Enter a 10-digit mobile number using English digits." },
         { status: 400 }
       );
     }

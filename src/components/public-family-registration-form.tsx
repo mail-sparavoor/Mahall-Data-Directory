@@ -170,13 +170,15 @@ export function PublicFamilyRegistrationForm() {
                   <Label htmlFor="family-primary-mobile">Primary Mobile Number *</Label>
                   <Input
                     id="family-primary-mobile"
-                    type="tel"
-                    inputMode="tel"
+                    type="text"
+                    inputMode="numeric"
                     autoComplete="tel"
-                    maxLength={24}
-                    placeholder="e.g. 98470 11223"
+                    maxLength={10}
+                    minLength={10}
+                    pattern="[0-9]{10}"
+                    placeholder="Enter 10-digit mobile number"
                     value={form.primaryPhone}
-                    onChange={(event) => updateField("primaryPhone", event.target.value)}
+                    onChange={(event) => updateField("primaryPhone", event.target.value.replace(/\D/g, "").slice(0, 10))}
                     required
                   />
                 </div>
