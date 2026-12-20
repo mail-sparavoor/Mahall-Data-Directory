@@ -19,6 +19,8 @@ const emptyForm = {
 export function PublicFamilyRegistrationForm() {
   const [form, setForm] = useState(emptyForm);
   const [submitting, setSubmitting] = useState(false);
+  const [checkingPhone, setCheckingPhone] = useState(false);
+  const [phoneVerified, setPhoneVerified] = useState(false);
   const [error, setError] = useState("");
   const [submitted, setSubmitted] = useState(false);
 
@@ -26,8 +28,36 @@ export function PublicFamilyRegistrationForm() {
     setForm((current) => ({ ...current, [field]: value }));
   }
 
+  async function checkPrimaryPhone() {
+    setError("");
+    if (!/^\d{10}$/.test(form.primaryPhone)) {
+      setError("Enter a 10-digit mobile number using English digits.");
+      return;
+    }
+
+    setCheckingPhone(true);
+    try {
+      const response = await fetch("/api/public/families/check-phone", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ primaryPhone: form.primaryPhone }),
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        setError(data.error || "Could not verify this mobile number.");
+        return;
+      }
+      setPhoneVerified(true);
+    } catch {
+      setError("Connection error. Please try again.");
+    } finally {
+      setCheckingPhone(false);
+    }
+  }
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!phoneVerified) return;
     setError("");
     setSubmitting(true);
 
@@ -111,91 +141,126 @@ export function PublicFamilyRegistrationForm() {
                 />
               </div>
 
-              <div>
-                <Label htmlFor="family-house-number">Mahall House Number *</Label>
-                <Input
-                  id="family-house-number"
-                  autoComplete="off"
-                  maxLength={24}
-                  placeholder="Enter Mahall house number"
-                  value={form.familyCode}
-                  onChange={(event) => updateField("familyCode", event.target.value)}
-                  required
-                />
-              </div>
+              {!phoneVerified ? (
+                <div className="space-y-5">
+                  <div>
+                    <Label htmlFor="family-primary-mobile">Primary Mobile Number *</Label>
+                    <Input
+                      id="family-primary-mobile"
+                      type="text"
+                      inputMode="numeric"
+                      autoComplete="tel"
+                      maxLength={10}
+                      minLength={10}
+                      pattern="[0-9]{10}"
+                      placeholder="Enter 10-digit mobile number"
+                      value={form.primaryPhone}
+                      onChange={(event) => {
+                        updateField("primaryPhone", event.target.value.replace(/\D/g, "").slice(0, 10));
+                        setError("");
+                      }}
+                      required
+                    />
+                  </div>
 
-              <div>
-                <Label htmlFor="family-name">Family Name *</Label>
-                <Input
-                  id="family-name"
-                  autoComplete="organization"
-                  maxLength={120}
-                  placeholder="Enter family name"
-                  value={form.familyName}
-                  onChange={(event) => updateField("familyName", event.target.value)}
-                  required
-                />
-              </div>
+                  {error && (
+                    <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3.5 py-3 text-sm text-red-700">
+                      {error}
+                    </p>
+                  )}
 
-              <div>
-                <Label htmlFor="family-head-name">Family Head Name *</Label>
-                <Input
-                  id="family-head-name"
-                  autoComplete="name"
-                  maxLength={120}
-                  placeholder="Enter family head name"
-                  value={form.headName}
-                  onChange={(event) => updateField("headName", event.target.value)}
-                  required
-                />
-              </div>
-
-              <div className="grid gap-5 sm:grid-cols-2">
-                <div>
-                  <Label htmlFor="family-ward">Ward *</Label>
-                  <Select
-                    id="family-ward"
-                    value={form.wardOrArea}
-                    onChange={(event) => updateField("wardOrArea", event.target.value)}
-                    required
-                  >
-                    <option value="" disabled>Select ward</option>
-                    <option value="Ward 1">Ward 1</option>
-                    <option value="Ward 2">Ward 2</option>
-                    <option value="Ward 3">Ward 3</option>
-                    <option value="Ward 4">Ward 4</option>
-                  </Select>
+                  <Button type="button" className="w-full" onClick={checkPrimaryPhone} disabled={checkingPhone}>
+                    {checkingPhone ? "Checking…" : "Check Mobile Number"}
+                  </Button>
                 </div>
-                <div>
-                  <Label htmlFor="family-primary-mobile">Primary Mobile Number *</Label>
-                  <Input
-                    id="family-primary-mobile"
-                    type="text"
-                    inputMode="numeric"
-                    autoComplete="tel"
-                    maxLength={10}
-                    minLength={10}
-                    pattern="[0-9]{10}"
-                    placeholder="Enter 10-digit mobile number"
-                    value={form.primaryPhone}
-                    onChange={(event) => updateField("primaryPhone", event.target.value.replace(/\D/g, "").slice(0, 10))}
-                    required
-                  />
-                </div>
-              </div>
+              ) : (
+                <div className="space-y-5">
+                  <div className="flex flex-col gap-3 rounded-xl border border-emerald-200 bg-emerald-50/70 p-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div>
+                      <p className="text-sm font-semibold text-[#176354]">Mobile number available</p>
+                      <p className="mt-1 text-sm text-[#596862]">{form.primaryPhone}</p>
+                    </div>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => {
+                        setPhoneVerified(false);
+                        setError("");
+                      }}
+                    >
+                      Change Number
+                    </Button>
+                  </div>
 
-              {error && (
-                <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3.5 py-3 text-sm text-red-700">
-                  {error}
-                </p>
+                  <div>
+                    <Label htmlFor="family-house-number">Mahall House Number *</Label>
+                    <Input
+                      id="family-house-number"
+                      autoComplete="off"
+                      maxLength={24}
+                      placeholder="Enter Mahall house number"
+                      value={form.familyCode}
+                      onChange={(event) => updateField("familyCode", event.target.value)}
+                      required
+                    />
+                  </div>
+
+                  <div>
+                    <Label htmlFor="family-name">Family Name *</Label>
+                    <Input
+                      id="family-name"
+                      autoComplete="organization"
+                      maxLength={120}
+                      placeholder="Enter family name"
+                      value={form.familyName}
+                      onChange={(event) => updateField("familyName", event.target.value)}
+                      required
+                    />
+                  </div>
+
+                  <div>
+                    <Label htmlFor="family-head-name">Family Head Name *</Label>
+                    <Input
+                      id="family-head-name"
+                      autoComplete="name"
+                      maxLength={120}
+                      placeholder="Enter family head name"
+                      value={form.headName}
+                      onChange={(event) => updateField("headName", event.target.value)}
+                      required
+                    />
+                  </div>
+
+                  <div>
+                    <Label htmlFor="family-ward">Ward *</Label>
+                    <Select
+                      id="family-ward"
+                      value={form.wardOrArea}
+                      onChange={(event) => updateField("wardOrArea", event.target.value)}
+                      required
+                    >
+                      <option value="" disabled>Select ward</option>
+                      <option value="Ward 1">Ward 1</option>
+                      <option value="Ward 2">Ward 2</option>
+                      <option value="Ward 3">Ward 3</option>
+                      <option value="Ward 4">Ward 4</option>
+                    </Select>
+                  </div>
+
+                  {error && (
+                    <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3.5 py-3 text-sm text-red-700">
+                      {error}
+                    </p>
+                  )}
+
+                  <div className="border-t border-[#e8ecea] pt-5">
+                    <Button type="submit" className="w-full" disabled={submitting}>
+                      {submitting ? "Submitting…" : "Submit Family Registration"}
+                      {!submitting && <ArrowRight className="h-4 w-4" />}
+                    </Button>
+                  </div>
+                </div>
               )}
-
-              <div className="border-t border-[#e8ecea] pt-5">
-                <Button type="submit" className="w-full" disabled={submitting}>
-                  {submitting ? "Submitting…" : "Submit Family Registration"}
-                  {!submitting && <ArrowRight className="h-4 w-4" />}
-                </Button>
-              </div>
             </form>
           )}
         </section>

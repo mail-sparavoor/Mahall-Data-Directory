@@ -156,9 +156,63 @@ export async function PATCH(
     revalidateTag("analytics", { expire: 0 });
     return NextResponse.json({ family: updated });
   } catch (err) {
+    if (
+      typeof err === "object" &&
+      err !== null &&
+      "code" in err &&
+      err.code === "P2002"
+    ) {
+      return NextResponse.json(
+        { error: "Another family already uses this primary mobile number." },
+        { status: 409 }
+      );
+    }
     console.error("Update family error:", err);
     return NextResponse.json(
       { error: "Failed to update family." },
+      { status: 500 }
+    );
+  }
+}
+
+export async function DELETE(
+  _request: NextRequest,
+  context: { params: Promise<{ id: string }> }
+) {
+  const session = await getVerifiedSession();
+  if (!session || session.role !== "ADMIN") {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
+
+  const { id } = await context.params;
+  const family = await prisma.family.findUnique({
+    where: { id },
+    select: { id: true, familyCode: true, familyName: true },
+  });
+  if (!family) {
+    return NextResponse.json({ error: "Family not found." }, { status: 404 });
+  }
+
+  try {
+    await prisma.family.delete({ where: { id } });
+    await logActivity({
+      actorRole: "ADMIN",
+      actorId: session.userId,
+      actorLabel: session.name,
+      adminUserId: session.userId,
+      action: "DELETE_FAMILY",
+      entityType: "FAMILY",
+      entityId: family.id,
+      details: { familyCode: family.familyCode, familyName: family.familyName },
+    });
+
+    revalidateTag("session-actors", { expire: 0 });
+    revalidateTag("analytics", { expire: 0 });
+    return NextResponse.json({ deleted: true });
+  } catch (error) {
+    console.error("Delete family error:", error);
+    return NextResponse.json(
+      { error: "Failed to delete family." },
       { status: 500 }
     );
   }

@@ -15,6 +15,7 @@ import {
   Pencil,
   Plus,
   Search,
+  Trash2,
   Users,
   X,
 } from "lucide-react";
@@ -73,6 +74,7 @@ export function AdminFamiliesClient({
   });
   const [editSaving, setEditSaving] = useState(false);
   const [editError, setEditError] = useState("");
+  const [deletingFamilyId, setDeletingFamilyId] = useState<string | null>(null);
 
   function copyPublicFormLink() {
     const url = `${window.location.origin}/submit`;
@@ -207,6 +209,30 @@ export function AdminFamiliesClient({
       body: JSON.stringify({ isActive: !family.isActive }),
     });
     router.refresh();
+  }
+
+  async function deleteFamily(family: AdminFamilyRow) {
+    const confirmed = window.confirm(
+      `Permanently delete ${family.familyName} (${family.familyCode}) and all its member records?`
+    );
+    if (!confirmed) return;
+
+    setDeletingFamilyId(family.id);
+    try {
+      const response = await fetch(`/api/families/${family.id}`, {
+        method: "DELETE",
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        window.alert(data.error || "Failed to delete family.");
+        return;
+      }
+      router.refresh();
+    } catch {
+      window.alert("Could not connect to the server. Please try again.");
+    } finally {
+      setDeletingFamilyId(null);
+    }
   }
 
   function openEditModal(family: AdminFamilyRow) {
@@ -588,6 +614,17 @@ export function AdminFamiliesClient({
                       >
                         <Pencil className="h-3.5 w-3.5" />
                         Edit
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="text-red-600 hover:bg-red-50 hover:text-red-700"
+                        onClick={() => deleteFamily(f)}
+                        disabled={deletingFamilyId === f.id}
+                        title="Delete Family"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                        {deletingFamilyId === f.id ? "Deleting…" : "Delete"}
                       </Button>
                       <Button
                         variant="ghost"

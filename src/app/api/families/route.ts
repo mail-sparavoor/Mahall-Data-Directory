@@ -168,6 +168,17 @@ export async function POST(request: NextRequest) {
     revalidateTag("analytics", { expire: 0 });
     return NextResponse.json({ family }, { status: 201 });
   } catch (err) {
+    if (
+      typeof err === "object" &&
+      err !== null &&
+      "code" in err &&
+      err.code === "P2002"
+    ) {
+      return NextResponse.json(
+        { error: "This family code or primary mobile number is already in use." },
+        { status: 409 }
+      );
+    }
     console.error("Create family error:", err);
     return NextResponse.json(
       { error: "Failed to create family." },
