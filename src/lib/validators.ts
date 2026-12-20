@@ -44,23 +44,13 @@ export const loginSchema = z.discriminatedUnion("mode", [
 ]);
 
 export const createFamilySchema = z.object({
-  familyCode: z
-    .string()
-    .trim()
-    .min(3, "Family code must be at least 3 characters")
-    .max(24)
-    .optional(),
+  familyCode: z.string().trim().min(1, "Mahall House Number is required").max(24),
   familyName: z.string().trim().min(2, "Family name is required").max(120),
   headName: z.string().trim().min(2, "Family head name is required").max(120),
-  wardOrArea: z.string().trim().max(120).optional().nullable(),
-  address: z.string().trim().max(300).optional().nullable(),
-  primaryPhone: z
-    .string()
-    .trim()
-    .min(7, "Primary mobile number is required for family login and verification")
-    .max(24),
-  passcode: z.string().trim().min(4, "Passcode must be at least 4 characters").max(64),
-  consentGiven: z.boolean().optional(),
+  wardOrArea: z.enum(["Ward 1", "Ward 2", "Ward 3", "Ward 4"], {
+    error: "Select one of the four wards.",
+  }),
+  primaryPhone: z.string().regex(/^\d{10}$/, "Enter a 10-digit mobile number using English digits."),
 });
 
 export const publicFamilyRegistrationSchema = z.object({
@@ -73,11 +63,12 @@ export const publicFamilyRegistrationSchema = z.object({
 });
 
 export const updateFamilySchema = z.object({
+  familyCode: z.string().trim().min(1).max(24).optional(),
   familyName: z.string().trim().min(2).max(120).optional(),
   headName: z.string().trim().min(2).max(120).optional(),
   wardOrArea: z.string().trim().max(120).optional().nullable(),
   address: z.string().trim().max(300).optional().nullable(),
-  primaryPhone: z.string().trim().max(24).optional().nullable(),
+  primaryPhone: z.string().regex(/^\d{10}$/, "Enter a 10-digit mobile number using English digits.").optional().nullable(),
   isActive: z.boolean().optional(),
   newPasscode: z.string().trim().min(4).max(64).optional(),
   consentGiven: z.boolean().optional(),

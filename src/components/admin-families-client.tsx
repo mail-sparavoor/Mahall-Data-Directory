@@ -9,21 +9,18 @@ import {
   ChevronRight,
   Copy,
   FileUp,
-  Home,
   KeyRound,
   Link2,
   Pencil,
   Plus,
   Search,
   Trash2,
-  Users,
   X,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Badge } from "@/components/ui/badge";
 import { Select } from "@/components/ui/select";
 
 const wardOptions = ["Ward 1", "Ward 2", "Ward 3", "Ward 4"];
@@ -36,14 +33,6 @@ export interface AdminFamilyRow {
   wardOrArea: string | null;
   primaryPhone: string | null;
   isActive: boolean;
-  stats: {
-    totalMembers: number;
-    approvedCount: number;
-    pendingCount: number;
-    draftCount: number;
-    rejectedCount: number;
-    completionStatus: "NOT_STARTED" | "IN_PROGRESS" | "COMPLETE";
-  };
 }
 
 export function AdminFamiliesClient({
@@ -67,6 +56,7 @@ export function AdminFamiliesClient({
   const [copiedFamilyRegistrationLink, setCopiedFamilyRegistrationLink] = useState(false);
   const [editingFamily, setEditingFamily] = useState<AdminFamilyRow | null>(null);
   const [editForm, setEditForm] = useState({
+    familyCode: "",
     familyName: "",
     headName: "",
     wardOrArea: "",
@@ -95,9 +85,7 @@ export function AdminFamiliesClient({
   const [familyName, setFamilyName] = useState("");
   const [headName, setHeadName] = useState("");
   const [wardOrArea, setWardOrArea] = useState("");
-  const [address, setAddress] = useState("");
   const [primaryPhone, setPrimaryPhone] = useState("");
-  const [passcode, setPasscode] = useState("123456");
   const [creating, setCreating] = useState(false);
   const [createError, setCreateError] = useState<string | null>(null);
 
@@ -126,14 +114,11 @@ export function AdminFamiliesClient({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          familyCode: familyCode.trim() || undefined,
+          familyCode: familyCode.trim(),
           familyName,
           headName,
-          wardOrArea: wardOrArea || null,
-          address: address || null,
-          primaryPhone: primaryPhone || null,
-          passcode,
-          consentGiven: true,
+          wardOrArea,
+          primaryPhone,
         }),
       });
       const data = await res.json();
@@ -146,7 +131,6 @@ export function AdminFamiliesClient({
       setFamilyName("");
       setHeadName("");
       setWardOrArea("");
-      setAddress("");
       setPrimaryPhone("");
       setShowCreate(false);
       setCreating(false);
@@ -238,6 +222,7 @@ export function AdminFamiliesClient({
   function openEditModal(family: AdminFamilyRow) {
     setEditingFamily(family);
     setEditForm({
+      familyCode: family.familyCode,
       familyName: family.familyName,
       headName: family.headName,
       wardOrArea: family.wardOrArea ?? "",
@@ -256,6 +241,7 @@ export function AdminFamiliesClient({
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          familyCode: editForm.familyCode,
           familyName: editForm.familyName,
           headName: editForm.headName,
           wardOrArea: editForm.wardOrArea || null,
@@ -284,8 +270,7 @@ export function AdminFamiliesClient({
             Family Management
           </h1>
           <p className="text-sm text-slate-600 mt-0.5">
-            Register families with their primary mobile number, track
-            completion, or share the public member form link.
+            Manage family house numbers, names, ward, and primary mobile numbers.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -371,11 +356,13 @@ export function AdminFamiliesClient({
               className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"
             >
               <div>
-                <Label>Family Access Code (optional)</Label>
+                <Label>Mahall House Number *</Label>
                 <Input
-                  placeholder="Auto-generated if blank (e.g. MHL-1006)"
+                  placeholder="Enter Mahall house number"
                   value={familyCode}
                   onChange={(e) => setFamilyCode(e.target.value)}
+                  maxLength={24}
+                  required
                 />
               </div>
               <div>
@@ -397,12 +384,13 @@ export function AdminFamiliesClient({
                 />
               </div>
               <div>
-                <Label>Ward / Area</Label>
+                <Label>Ward *</Label>
                 <Select
                   value={wardOrArea}
                   onChange={(e) => setWardOrArea(e.target.value)}
+                  required
                 >
-                  <option value="">Select ward</option>
+                  <option value="" disabled>Select ward</option>
                   {wardOptions.map((ward) => (
                     <option key={ward} value={ward}>{ward}</option>
                   ))}
@@ -411,28 +399,16 @@ export function AdminFamiliesClient({
               <div>
                 <Label>Primary Mobile Number *</Label>
                 <Input
-                  type="tel"
-                  placeholder="e.g. 9847011223"
+                  type="text"
+                  inputMode="numeric"
+                  autoComplete="tel"
+                  maxLength={10}
+                  minLength={10}
+                  pattern="[0-9]{10}"
+                  placeholder="Enter 10-digit mobile number"
                   value={primaryPhone}
-                  onChange={(e) => setPrimaryPhone(e.target.value)}
+                  onChange={(e) => setPrimaryPhone(e.target.value.replace(/\D/g, "").slice(0, 10))}
                   required
-                />
-              </div>
-              <div>
-                <Label>Family Login Passcode *</Label>
-                <Input
-                  value={passcode}
-                  onChange={(e) => setPasscode(e.target.value)}
-                  minLength={4}
-                  required
-                />
-              </div>
-              <div className="sm:col-span-2 lg:col-span-3">
-                <Label>Address</Label>
-                <Input
-                  placeholder="Full residential address"
-                  value={address}
-                  onChange={(e) => setAddress(e.target.value)}
                 />
               </div>
               {createError && (
@@ -535,12 +511,11 @@ export function AdminFamiliesClient({
           <table className="w-full text-sm text-left">
             <thead className="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500">
               <tr>
-                <th className="px-4 py-3 font-medium">Family</th>
-                <th className="px-4 py-3 font-medium">Family Head</th>
-                <th className="px-4 py-3 font-medium">Ward / Area</th>
-                <th className="px-4 py-3 font-medium">Members</th>
-                <th className="px-4 py-3 font-medium">Data Completion</th>
-                <th className="px-4 py-3 font-medium">Account</th>
+                <th className="px-4 py-3 font-medium">Mahall House Number</th>
+                <th className="px-4 py-3 font-medium">Family Name</th>
+                <th className="px-4 py-3 font-medium">Family Head Name</th>
+                <th className="px-4 py-3 font-medium">Ward</th>
+                <th className="px-4 py-3 font-medium">Primary Mobile Number</th>
                 <th className="px-4 py-3 font-medium text-right">Actions</th>
               </tr>
             </thead>
@@ -548,64 +523,29 @@ export function AdminFamiliesClient({
               {filtered.map((f) => (
                 <tr key={f.id} className="hover:bg-slate-50/60">
                   <td className="px-4 py-3">
-                    <div className="flex items-center gap-2">
-                      <Home className="h-4 w-4 text-[#064E3B] shrink-0" />
-                      <div>
-                        <p className="font-semibold text-slate-900">
-                          {f.familyName}
-                        </p>
-                        <p className="text-xs text-slate-500">{f.familyCode}</p>
-                      </div>
-                    </div>
+                    <p className="font-medium text-slate-900">{f.familyCode}</p>
+                  </td>
+                  <td className="px-4 py-3 font-semibold text-slate-900">
+                    {f.familyName}
                   </td>
                   <td className="px-4 py-3 text-slate-700">
-                    <p>{f.headName}</p>
-                    {f.primaryPhone && (
-                      <p className="text-xs text-slate-500">{f.primaryPhone}</p>
-                    )}
+                    {f.headName}
                   </td>
                   <td className="px-4 py-3 text-slate-600">
                     {f.wardOrArea || "—"}
                   </td>
                   <td className="px-4 py-3">
-                    <Link
-                      href={`/admin/directory?q=${encodeURIComponent(
-                        f.familyCode
-                      )}&status=ALL`}
-                      className="inline-flex items-center gap-1 text-slate-800 font-medium hover:text-[#064E3B]"
-                    >
-                      <Users className="h-3.5 w-3.5 text-slate-400" />
-                      {f.stats.totalMembers}
-                    </Link>
-                    <p className="text-[11px] text-slate-500">
-                      {f.stats.approvedCount} approved · {f.stats.pendingCount}{" "}
-                      pending
-                    </p>
-                  </td>
-                  <td className="px-4 py-3">
-                    {f.stats.completionStatus === "COMPLETE" ? (
-                      <Badge variant="success">Complete</Badge>
-                    ) : f.stats.completionStatus === "IN_PROGRESS" ? (
-                      <Badge variant="warning">In Progress</Badge>
-                    ) : (
-                      <Badge variant="secondary">Not Started</Badge>
-                    )}
-                  </td>
-                  <td className="px-4 py-3">
-                    <button
-                      type="button"
-                      onClick={() => toggleActive(f)}
-                      className="cursor-pointer"
-                    >
-                      {f.isActive ? (
-                        <Badge variant="default">Active</Badge>
-                      ) : (
-                        <Badge variant="destructive">Disabled</Badge>
-                      )}
-                    </button>
+                    {f.primaryPhone || "—"}
                   </td>
                   <td className="px-4 py-3 text-right">
-                    <div className="inline-flex items-center justify-end gap-1">
+                    <div className="inline-flex items-center justify-end gap-1 whitespace-nowrap">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => toggleActive(f)}
+                      >
+                        {f.isActive ? "Disable" : "Activate"}
+                      </Button>
                       <Button
                         variant="ghost"
                         size="sm"
@@ -694,7 +634,18 @@ export function AdminFamiliesClient({
               <form onSubmit={handleUpdateFamily} className="space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-1.5">
-                    <Label htmlFor="edit-familyName">Family / House Name *</Label>
+                    <Label htmlFor="edit-familyCode">Mahall House Number *</Label>
+                    <Input
+                      id="edit-familyCode"
+                      value={editForm.familyCode}
+                      onChange={(e) =>
+                        setEditForm({ ...editForm, familyCode: e.target.value })
+                      }
+                      required
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="edit-familyName">Family Name *</Label>
                     <Input
                       id="edit-familyName"
                       value={editForm.familyName}
@@ -716,15 +667,16 @@ export function AdminFamiliesClient({
                     />
                   </div>
                   <div className="space-y-1.5">
-                    <Label htmlFor="edit-wardOrArea">Ward / Area</Label>
+                    <Label htmlFor="edit-wardOrArea">Ward</Label>
                     <Select
                       id="edit-wardOrArea"
                       value={editForm.wardOrArea}
                       onChange={(e) =>
                         setEditForm({ ...editForm, wardOrArea: e.target.value })
                       }
+                      required
                     >
-                      <option value="">Select ward</option>
+                      <option value="" disabled>Select ward</option>
                       {!wardOptions.includes(editForm.wardOrArea) && editForm.wardOrArea && (
                         <option value={editForm.wardOrArea}>{editForm.wardOrArea}</option>
                       )}
@@ -734,13 +686,19 @@ export function AdminFamiliesClient({
                     </Select>
                   </div>
                   <div className="space-y-1.5">
-                    <Label htmlFor="edit-primaryPhone">Primary Phone</Label>
+                    <Label htmlFor="edit-primaryPhone">Primary Mobile Number</Label>
                     <Input
                       id="edit-primaryPhone"
+                      type="text"
+                      inputMode="numeric"
+                      maxLength={10}
+                      minLength={10}
+                      pattern="[0-9]{10}"
                       value={editForm.primaryPhone}
                       onChange={(e) =>
-                        setEditForm({ ...editForm, primaryPhone: e.target.value })
+                        setEditForm({ ...editForm, primaryPhone: e.target.value.replace(/\D/g, "").slice(0, 10) })
                       }
+                      required
                     />
                   </div>
                 </div>

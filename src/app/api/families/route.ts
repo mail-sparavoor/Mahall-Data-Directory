@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { revalidateTag } from "next/cache";
 import { prisma } from "@/lib/prisma";
@@ -60,21 +61,6 @@ export async function GET(request: NextRequest) {
   });
 }
 
-async function generateNextFamilyCode(): Promise<string> {
-  const count = await prisma.family.count();
-  let num = 1001 + count;
-  for (let i = 0; i < 50; i++) {
-    const candidate = `MHL-${num}`;
-    const exists = await prisma.family.findUnique({
-      where: { familyCode: candidate },
-      select: { id: true },
-    });
-    if (!exists) return candidate;
-    num++;
-  }
-  return `MHL-${Date.now().toString().slice(-5)}`;
-}
-
 export async function POST(request: NextRequest) {
   const session = await getVerifiedSession();
   if (!session || session.role !== "ADMIN") {
@@ -92,9 +78,7 @@ export async function POST(request: NextRequest) {
     }
 
     const data = parsed.data;
-    const familyCode = data.familyCode
-      ? data.familyCode.toUpperCase()
-      : await generateNextFamilyCode();
+    const familyCode = data.familyCode.toUpperCase();
 
     const existing = await prisma.family.findUnique({
       where: { familyCode },
@@ -108,9 +92,9 @@ export async function POST(request: NextRequest) {
     }
 
     const primaryPhoneNormalized = normalizePhoneKey(data.primaryPhone);
-    if (!primaryPhoneNormalized || primaryPhoneNormalized.length < 7) {
+    if (!/^\d{10}$/.test(primaryPhoneNormalized) || data.primaryPhone !== primaryPhoneNormalized) {
       return NextResponse.json(
-        { error: "Please enter a valid primary mobile number." },
+        { error: "Enter a 10-digit mobile number using English digits." },
         { status: 400 }
       );
     }
@@ -126,19 +110,19 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const passcodeHash = await hashSecret(data.passcode);
+    const passcodeHash = await hashSecret(randomBytes(32).toString("hex"));
     const family = await prisma.family.create({
       data: {
         familyCode,
         familyName: data.familyName,
         headName: data.headName,
-        wardOrArea: data.wardOrArea || null,
-        address: data.address || null,
+        wardOrArea: data.wardOrArea,
+        address: null,
         primaryPhone: data.primaryPhone.trim(),
         primaryPhoneNormalized,
         passcodeHash,
-        consentGiven: Boolean(data.consentGiven),
-        consentAt: data.consentGiven ? new Date() : null,
+        consentGiven: false,
+        consentAt: null,
       },
       select: {
         id: true,
@@ -146,7 +130,6 @@ export async function POST(request: NextRequest) {
         familyName: true,
         headName: true,
         wardOrArea: true,
-        address: true,
         primaryPhone: true,
         isActive: true,
         createdAt: true,

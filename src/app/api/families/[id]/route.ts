@@ -81,6 +81,24 @@ export async function PATCH(
     const data = parsed.data;
     const updateData: Record<string, unknown> = {};
 
+    if (data.familyCode !== undefined) {
+      if (session.role !== "ADMIN") {
+        return NextResponse.json({ error: "Only an admin can change the house number." }, { status: 403 });
+      }
+      const familyCode = data.familyCode.toUpperCase();
+      const conflict = await prisma.family.findFirst({
+        where: { familyCode, id: { not: id } },
+        select: { id: true },
+      });
+      if (conflict) {
+        return NextResponse.json(
+          { error: "Another family already uses this Mahall House Number." },
+          { status: 409 }
+        );
+      }
+      updateData.familyCode = familyCode;
+    }
+
     if (data.familyName !== undefined) updateData.familyName = data.familyName;
     if (data.headName !== undefined) updateData.headName = data.headName;
     if (data.wardOrArea !== undefined) updateData.wardOrArea = data.wardOrArea;
@@ -163,7 +181,7 @@ export async function PATCH(
       err.code === "P2002"
     ) {
       return NextResponse.json(
-        { error: "Another family already uses this primary mobile number." },
+        { error: "Another family already uses this Mahall House Number or primary mobile number." },
         { status: 409 }
       );
     }

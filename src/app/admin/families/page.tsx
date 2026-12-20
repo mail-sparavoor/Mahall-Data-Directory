@@ -21,7 +21,15 @@ export default async function AdminFamiliesPage({
 
   return (
     <AdminFamiliesClient
-      initialFamilies={data.items}
+      initialFamilies={data.items.map((family) => ({
+        id: family.id,
+        familyCode: family.familyCode,
+        familyName: family.familyName,
+        headName: family.headName,
+        wardOrArea: family.wardOrArea,
+        primaryPhone: family.primaryPhone,
+        isActive: family.isActive,
+      }))}
       pagination={{
         total: data.total,
         page: data.page,
