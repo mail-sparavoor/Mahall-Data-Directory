@@ -1,4 +1,3 @@
-import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/prisma";
 
 interface CountRow {
@@ -13,10 +12,10 @@ function toChartItems(rows: CountRow[]): Array<{ name: string; count: number }> 
   }));
 }
 
-export const getAdminAnalytics = unstable_cache(
-  async () => {
+export async function getAdminAnalytics() {
     const [
       totalFamilies,
+      totalMembers,
       statusOccStats,
       outsideKeralaCount,
       pendingSuggestionsCount,
@@ -32,7 +31,8 @@ export const getAdminAnalytics = unstable_cache(
       bySkillCategoryRows,
       byExpertiseRows,
     ] = await Promise.all([
-      prisma.family.count({ where: { isActive: true } }),
+      prisma.family.count(),
+      prisma.member.count(),
       prisma.member.groupBy({
         by: ["status", "occupationType"],
         where: { status: { in: ["APPROVED", "PENDING"] } },
@@ -163,7 +163,6 @@ export const getAdminAnalytics = unstable_cache(
       `,
     ]);
 
-    let totalMembers = 0;
     let workingCount = 0;
     let studyingCount = 0;
     let bothCount = 0;
@@ -172,7 +171,6 @@ export const getAdminAnalytics = unstable_cache(
 
     for (const row of statusOccStats) {
       const c = row._count._all;
-      totalMembers += c;
       if (row.status === "PENDING") pendingApprovalCount += c;
       if (row.occupationType === "WORKING") workingCount += c;
       else if (row.occupationType === "STUDYING") studyingCount += c;
@@ -218,7 +216,4 @@ export const getAdminAnalytics = unstable_cache(
         byExpertise: toChartItems(byExpertiseRows),
       },
     };
-  },
-  ["admin-analytics"],
-  { revalidate: 60, tags: ["analytics"] }
-);
+}
